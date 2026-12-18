@@ -213,6 +213,20 @@
       d.setAttribute('data-theme', t);
     })();
   </script>
+  <!-- TEMPORARY design review switch: ?look=ink | night | line (?look=off to leave). See src/styles/looks.css -->
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search).get('look');
+        if (q === 'off') sessionStorage.removeItem('look');
+        var l = q || sessionStorage.getItem('look');
+        if (/^(ink|night|line)$/.test(l || '')) {
+          document.documentElement.setAttribute('data-look', l);
+          sessionStorage.setItem('look', l);
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>
