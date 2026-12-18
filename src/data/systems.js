@@ -1,6 +1,10 @@
-// Systems featured on the homepage. Every figure and every stage in a flow mirrors
-// a write-up in notes.js, a case study in projects.js or a role in experience.js.
-// Change the source first, then this file.
+// Systems featured on the homepage. Every figure, every stage in a flow and every
+// branch mirrors a write-up in notes.js, a case study in projects.js or a role in
+// experience.js. Change the source first, then this file.
+//
+// flow:   the request path, left to right. `gate` marks a stage that can stop the line.
+// branch: what happens off the main path at that stage (`when` is the condition).
+// note:   slug of the write-up whose takeaways are listed as this system's design rules.
 export const systems = [
   {
     id: 'wallet',
@@ -14,14 +18,24 @@ export const systems = [
       ['10K req/s', 'at peak'],
       ['0', 'data loss'],
     ],
+    figTitle: 'Wallet engine: one transaction, from request to ledger',
     flow: [
       { name: 'Request', note: 'client idempotency key' },
-      { name: 'Redis', note: 'duplicate check, cached result' },
-      { name: 'RabbitMQ', note: 'hashed by user, strict FIFO' },
+      {
+        name: 'Redis',
+        note: 'duplicate check before any lock',
+        branch: { when: 'on a duplicate retry', name: 'Cached result', note: 'ledger is not touched' },
+      },
+      {
+        name: 'RabbitMQ',
+        note: 'hashed by user, strict FIFO',
+        branch: { when: 'after 3 failed attempts', name: 'Dead letter exchange', note: 'pages on-call, other users keep flowing' },
+      },
       { name: 'Ledger', note: 'immutable debit and credit pairs' },
     ],
     caption:
-      'Three failed attempts move an event to a dead letter exchange and page on-call. Other users keep flowing.',
+      'Balances are never updated in place. Every movement is an immutable debit and credit pair, which keeps the ledger auditable.',
+    note: 'zero-fault-wallet',
     links: [{ label: 'Read the write-up', to: '/notes/zero-fault-wallet' }],
   },
   {
@@ -36,14 +50,21 @@ export const systems = [
       ['<400 ms', 'to first token'],
       ['10+', 'agents in production'],
     ],
+    figTitle: 'AI agent platform: from scattered documents to a cited answer',
     flow: [
       { name: 'Sources', note: 'wikis, PDFs, sheets, diagrams' },
       { name: 'Index', note: 'embeddings and a knowledge graph' },
-      { name: 'Retrieve', note: 'chunks with source and confidence' },
-      { name: 'Agent', note: 'Google ADK, grounded prompt' },
+      { name: 'Retrieve', note: 'chunks with source, page and confidence' },
+      {
+        name: 'Agent',
+        note: 'Google ADK, grounded prompt',
+        branch: { when: 'if the chunks lack the answer', name: 'Says it is unavailable', note: 'no guessing' },
+      },
       { name: 'Stream', note: 'SSE with citations' },
     ],
-    caption: 'If the retrieved chunks do not contain the answer, the agent says so instead of guessing.',
+    caption:
+      'Vector search finds related text. The graph answers the ownership and dependency questions that similarity alone misses.',
+    note: 'rag-over-60-docs',
     links: [{ label: 'Read the write-up', to: '/notes/rag-over-60-docs' }],
   },
   {
@@ -58,15 +79,27 @@ export const systems = [
       ['4', 'isolated queues'],
       ['1', 'human approves every deploy'],
     ],
+    figTitle: 'Revamp Engine: four queues, a circuit breaker and a human gate',
     flow: [
       { name: 'q:scrape' },
       { name: 'q:import' },
-      { name: 'q:ai', note: 'circuit breaker', gate: true },
+      {
+        name: 'q:ai',
+        note: 'circuit breaker',
+        gate: true,
+        branch: { when: 'while the breaker is open', name: 'Jobs wait in q:ai', note: 'other queues keep draining' },
+      },
       { name: 'build', note: 'Astro preview' },
-      { name: 'approve', note: 'human sign-off', gate: true },
+      {
+        name: 'approve',
+        note: 'human sign-off',
+        gate: true,
+        branch: { when: 'until signed off', name: 'Held at built state', note: 'nothing deploys' },
+      },
       { name: 'q:deploy' },
     ],
     caption: 'SQLite in WAL mode is the source of truth. Redis is a hot cache, rebuilt from it on boot.',
+    note: 'queue-is-the-spine',
     links: [
       { label: 'Case study', to: '/projects/revamp-engine' },
       { label: 'Read the write-up', to: '/notes/queue-is-the-spine' },
@@ -74,7 +107,7 @@ export const systems = [
   },
 ];
 
-// Smaller builds, shown as a row of cards under the three above.
+// Smaller builds, listed as a table under the three above.
 export const moreSystems = [
   {
     slug: 'mcwm-straddle-edge',

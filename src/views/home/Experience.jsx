@@ -1,4 +1,3 @@
-import { ArrowRight, Download } from 'lucide-react';
 import { experienceEntries } from '../../data/experience';
 import { profile } from '../../data/profile';
 import { Link } from '../../router';
@@ -11,16 +10,11 @@ const roles = [...experienceEntries].sort((a, b) => b.year * 12 + b.month - (a.y
 export default function Experience() {
   return (
     <section id="experience">
-      <SectionHead title="Three companies, one habit: owning production.">
-        <a className="more" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
-          Resume (PDF) <Download size={14} aria-hidden="true" />
-        </a>
-        <Link to="/experience" className="more">
-          Full history <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+      <SectionHead title="Experience" sub="Three companies in five years. The result first, then how.">
+        <Link to="/experience" className="more">Full history</Link>
+        <a className="more" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
       </SectionHead>
-
-      <div className="xp-list">
+      <div className="sec-body xp-list">
         {roles.map((e) => <RoleCard key={e.id} entry={e} limit={3} />)}
       </div>
     </section>

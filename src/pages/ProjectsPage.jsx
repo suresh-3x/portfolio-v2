@@ -5,7 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 
 function badgeFor(p) {
   if (p.tech_details && p.tech_details.host === 'Raspberry Pi 4B') {
-    return { text: 'live on a Pi 4B', kind: 'ok' };
+    return { text: 'live', kind: 'ok' };
   }
   const hasLinks = p.links && Object.keys(p.links).length > 0;
   if (!hasLinks) return { text: 'private', kind: 'amber' };
@@ -41,9 +41,9 @@ export default function ProjectsPage() {
       <Breadcrumbs current="Projects" />
 
       <header className="page-header">
-        <h1>Things I've built and run.</h1>
+        <h1>Projects</h1>
         <p className="page-header__sub">
-          Production systems, AI pipelines and open source work. Each one has a case study.
+          Production systems, AI pipelines and open source work. Each one has a case study with its architecture and numbers.
         </p>
       </header>
 
@@ -83,39 +83,24 @@ export default function ProjectsPage() {
         </div>
       </div>
 
-      <div className="pj-grid">
-        {filteredProjects.map((p, i) => {
+      <div className="pj-list">
+        <div className="pj-head" aria-hidden="true">
+          <span>Project</span>
+          <span>Type</span>
+          <span>Stack</span>
+          <span>Status</span>
+        </div>
+        {filteredProjects.map((p) => {
           const badge = badgeFor(p);
-          const featured = i === 0 && selectedCategory === 'All' && !searchQuery;
           return (
-            <Link
-              to={`/projects/${p.slug}`}
-              className={`pj-card${featured ? ' pj-card--featured' : ''}`}
-              key={p.slug || p.title}
-            >
-              <div className="pj-card__img">
-                <img
-                  src={p.image || '/images/projects/default.svg'}
-                  alt={`${p.title} screenshot`}
-                  loading={i < 3 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  // very wide shots would lose their sides under cover-crop; show them whole
-                  onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth / im.naturalHeight > 2) im.classList.add('is-wide'); }}
-                  onError={(e) => { e.currentTarget.src = '/images/projects/default.svg'; }}
-                />
+            <Link to={`/projects/${p.slug}`} className="pj-row" key={p.slug || p.title}>
+              <div className="pj-row__main">
+                <h2 className="pj-row__title">{p.title}</h2>
+                <p className="pj-row__desc">{p.description}</p>
               </div>
-              <div className="pj-card__body">
-                <div className="pj-card__meta">
-                  <span>{p.category}</span>
-                  <span className={`pj-card__badge${badge.kind === 'ok' ? ' is-ok' : ''}`}>{badge.text}</span>
-                </div>
-                <h2 className="pj-card__title">{p.title}</h2>
-                <p className="pj-card__desc">{p.description}</p>
-                <div className="pj-card__tags">
-                  {p.tags.slice(0, featured ? 6 : 4).map((t) => <span key={t}>{t}</span>)}
-                </div>
-                <span className="pj-card__cta">View case study</span>
-              </div>
+              <span className="pj-row__type">{p.category}</span>
+              <span className="pj-row__stack">{p.tags.slice(0, 4).join(', ')}</span>
+              <span className={`pj-row__status${badge.kind === 'ok' ? ' is-ok' : ''}`}>{badge.text}</span>
             </Link>
           );
         })}

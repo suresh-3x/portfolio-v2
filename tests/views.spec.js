@@ -67,12 +67,12 @@ test('navbar links open the detailed pages from the homepage and from subpages',
   await page.goto('/');
   const nav = page.locator('.site-nav__links');
   const steps = [
-    ['About', '/about', /About me\./],
-    ['Projects', '/projects', /Things I've built and run\./],
-    ['About', '/about', /About me\./],
-    ['Experience', '/experience', /Five years of owning production\./],
-    ['Stack', '/stack', /Tools I'd defend in an interview\./],
-    ['Notes', '/notes', /Notes from production\./],
+    ['About', '/about', /^About$/],
+    ['Projects', '/projects', /^Projects$/],
+    ['About', '/about', /^About$/],
+    ['Experience', '/experience', /^Experience$/],
+    ['Stack', '/stack', /^Stack$/],
+    ['Notes', '/notes', /^Notes$/],
   ];
   for (const [name, href, heading] of steps) {
     const link = nav.getByRole('link', { name, exact: true });
@@ -95,11 +95,32 @@ test('homepage sections link to their detailed pages in both themes', async ({ p
   }
 });
 
-test('homepage walks through three systems, each with a diagram, plus three smaller builds', async ({ page }) => {
+test('homepage walks through three systems, each with a figure, numbers and design rules, plus three smaller builds', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#work .sys')).toHaveCount(3);
-  await expect(page.locator('#work .sys .flow')).toHaveCount(3);
+  const systems = page.locator('#work .sys');
+  await expect(systems).toHaveCount(3);
+  await expect(page.locator('#work .sys figure .flow')).toHaveCount(3);
+  for (let i = 0; i < 3; i += 1) {
+    await expect(systems.nth(i).locator('figcaption')).toContainText(`Fig. ${i + 1}`);
+    expect(await systems.nth(i).locator('.sys__nums > div').count()).toBeGreaterThanOrEqual(3);
+    expect(await systems.nth(i).locator('.sys__rules li').count()).toBeGreaterThanOrEqual(3);
+  }
   await expect(page.locator('#work .sys-card')).toHaveCount(3);
+});
+
+test('diagrams show what happens off the main path', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#work .flow__branch')).toHaveCount(5);
+  await expect(page.locator('#work').getByText('Dead letter exchange')).toBeVisible();
+});
+
+test('nothing on the site animates on its own', async ({ page }) => {
+  for (const path of ['/', '/projects/revamp-engine', '/notes/zero-fault-wallet']) {
+    await page.goto(path);
+    await page.waitForTimeout(600);
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+    expect(running, path).toBe(0);
+  }
 });
 
 test('the story runs from age 13 to now', async ({ page }) => {

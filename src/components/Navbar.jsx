@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLenis } from 'lenis/react';
-import { Command, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { profile } from '../data/profile';
 import { useRouter } from '../router';
 import ThemeSwitch from './ThemeSwitch';
@@ -16,17 +16,9 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lenis = useLenis();
   const { pathname, navigate } = useRouter();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -69,8 +61,6 @@ export default function Navbar() {
     navigate(href);
   };
 
-  const openPalette = () => window.dispatchEvent(new Event('open-command-palette'));
-
   const isActive = (item) =>
     (item.href === '/projects' && pathname.startsWith('/projects')) ||
     (item.href === '/notes' && pathname.startsWith('/notes')) ||
@@ -78,7 +68,7 @@ export default function Navbar() {
 
   return (
     <>
-    <header className={`site-nav${scrolled ? ' is-scrolled' : ''}`}>
+    <header className="site-nav">
       <div className="site-nav__inner">
         <a className="site-nav__mark" href="/" onClick={(e) => go(e, '/')}>
           {profile.name}
@@ -99,20 +89,9 @@ export default function Navbar() {
         </nav>
 
         <div className="site-nav__actions">
-          <a className="site-nav__status" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
-            <span className="dot dot--live" aria-hidden="true" />
-            Available
-            <span className="site-nav__status-cta">Book a call</span>
+          <a className="lnk site-nav__resume" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
+            Resume
           </a>
-          <button
-            type="button"
-            className="icon-btn site-nav__cmdk"
-            onClick={openPalette}
-            aria-label="Open command palette"
-          >
-            <Command size={13} aria-hidden="true" />
-            <span>K</span>
-          </button>
           <ThemeSwitch />
           <button
             type="button"

@@ -1,9 +1,14 @@
-import { ArrowRight, CalendarDays, FileText, Github, Linkedin, Mail } from 'lucide-react';
-import { Link } from '../router';
 import { profile, summary, education } from '../data/profile';
-import { principles } from '../data/principles';
 import Breadcrumbs from '../components/Breadcrumbs';
+import ContactRows from '../components/ContactRows';
 import Journey from '../components/Journey';
+import PrincipleRows from '../components/PrincipleRows';
+import SectionHead from '../components/SectionHead';
+
+// The bio is one long paragraph in the data. Shown as three: where I started,
+// the professional work, and what I care about.
+const sentences = summary.split(/(?<=\.)\s+/);
+const bio = [sentences.slice(0, 3), sentences.slice(3, 6), sentences.slice(6)].map((s) => s.join(' ')).filter(Boolean);
 
 export default function AboutPage() {
   return (
@@ -11,81 +16,48 @@ export default function AboutPage() {
       <Breadcrumbs current="About" />
 
       <header className="page-header">
-        <h1>About me.</h1>
-        <p className="page-header__sub">
-          {profile.title} based in {profile.location}.
-        </p>
+        <h1>About</h1>
+        <p className="page-header__sub">Backend and AI engineer based in {profile.location}.</p>
       </header>
 
-      <div className="project-detail-grid">
-        <div className="detail-main">
-          <section className="detail-section">
-            <h2>How I got here</h2>
-            <div className="cell">
-              <Journey stacked />
-            </div>
-            <p>{summary}</p>
-          </section>
-
-          <section className="detail-section">
-            <h2>How I build</h2>
-            <div className="about-principles">
-              {principles.map((p) => (
-                <article className="cell principle" key={p.title}>
-                  <h3 className="principle__title">{p.title}</h3>
-                  <p className="principle__text">{p.text}</p>
-                  {p.to && (
-                    <Link to={p.to} className="more">
-                      {p.to.startsWith('/notes') ? 'Where I learned it' : 'See it in a system'}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section className="detail-section">
-            <h2>Education</h2>
-            <div className="cell">
-              <div className="edu">
-                <div>
-                  <h3 className="edu__degree">{education.degree}</h3>
-                  <p className="edu__school">{education.universityFull} ({education.university})</p>
-                </div>
-                <span className="edu__when">{education.period}</span>
-              </div>
-              <div className="edu__facts">
-                <span className="chip">{education.gpa}</span>
-                <span>{education.note}</span>
-                <span>{education.location}</span>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <aside className="detail-sidebar">
-          <div className="sidebar-box">
-            <h3>Get in touch</h3>
-            <div className="action-links">
-              <a href={profile.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-action btn-action--primary">
-                <CalendarDays size={15} aria-hidden="true" /> Book a call
-              </a>
-              <a href={`mailto:${profile.email}`} className="btn-action">
-                <Mail size={15} aria-hidden="true" /> {profile.email}
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <Linkedin size={15} aria-hidden="true" /> LinkedIn
-              </a>
-              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <Github size={15} aria-hidden="true" /> GitHub
-              </a>
-              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <FileText size={15} aria-hidden="true" /> Resume (PDF)
-              </a>
+      <div className="doc">
+        <section>
+          <SectionHead title="Path" sub="How I got here." />
+          <div className="sec-body">
+            <Journey />
+            <div className="prose">
+              {bio.map((p) => <p key={p}>{p}</p>)}
             </div>
           </div>
-        </aside>
+        </section>
+
+        <section>
+          <SectionHead title="Principles" sub="How I build." />
+          <div className="sec-body">
+            <PrincipleRows />
+          </div>
+        </section>
+
+        <section>
+          <SectionHead title="Education" />
+          <div className="sec-body">
+            <dl className="rows">
+              <div><dt>Degree</dt><dd><b>{education.degree}</b></dd></div>
+              <div><dt>University</dt><dd>{education.universityFull} ({education.university})</dd></div>
+              <div><dt>Years</dt><dd>{education.period}</dd></div>
+              <div><dt>Grade</dt><dd>{education.gpa}</dd></div>
+              <div><dt>Equivalence</dt><dd>{education.note}</dd></div>
+              <div><dt>Location</dt><dd>{education.location}</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section>
+          <SectionHead title="Contact" />
+          <div className="sec-body">
+            <ContactRows />
+          </div>
+        </section>
       </div>
     </div>
   );

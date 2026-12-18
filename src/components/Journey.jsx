@@ -1,22 +1,33 @@
 import { journey } from '../data/journey';
 
-// The five steps from a first web page to production AI.
-// A row on wide screens, a vertical timeline on phones (see .journey in site.css).
-// `stacked` forces the vertical timeline, for narrow columns such as the about page.
-export default function Journey({ stacked = false }) {
+// The five steps from a first web page to production AI, as a table.
+// `compact` folds the tools under each step (homepage); the full table gives them a column (about page).
+// Each row turns into a labelled block on phones (see .tbl in site.css).
+export default function Journey({ compact = false }) {
   return (
-    <ol className={`journey${stacked ? ' journey--stacked' : ''}`}>
-      {journey.map((step) => (
-        <li key={step.when} className={`journey__step${step.current ? ' is-current' : ''}`}>
-          <span className="journey__when">{step.when}</span>
-          <p className="journey__title">{step.title}</p>
-          <ul className="chips" aria-label="Picked up along the way">
-            {step.learned.map((s) => (
-              <li key={s} className="chip">{s}</li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ol>
+    <table className={`tbl path${compact ? ' path--compact' : ''}`}>
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">What happened</th>
+          {!compact && <th scope="col">Picked up</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {journey.map((step) => (
+          <tr key={step.when} className={`journey__step${step.current ? ' is-current' : ''}`}>
+            <th scope="row" className="num">
+              {step.when}
+              {step.current && <span className="dot" role="img" aria-label="Current" />}
+            </th>
+            <td>
+              {step.title}
+              {compact && <span className="tbl__sub path__tools">{step.learned.join(', ')}</span>}
+            </td>
+            {!compact && <td className="path__tools">{step.learned.join(', ')}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
