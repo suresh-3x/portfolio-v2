@@ -1,7 +1,7 @@
-import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { useLenis } from 'lenis/react';
 import { Link } from '../router/Router';
+import { profile } from '../data/profile';
 
 export default function Footer() {
   const lenis = useLenis();
@@ -13,23 +13,21 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <div className="site-footer__brand">
-          &copy; {new Date().getFullYear()} Suresh Bhandari.
-        </div>
-        <div className="site-footer__meta" style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
-          <Link to="/projects">projects</Link>
-          <Link to="/experience">experience</Link>
-          <Link to="/stack">stack</Link>
-          <Link to="/notes">notes</Link>
-          <Link to="/about">about</Link>
-        </div>
-        <div className="site-footer__right">
-          <a href="https://cal.com/suresh-3x" target="_blank" rel="noopener noreferrer">book a call</a>
-          <a href="https://github.com/suresh-3x" target="_blank" rel="noopener noreferrer">github</a>
-          <a href="https://linkedin.com/in/suresh-3x" target="_blank" rel="noopener noreferrer">linkedin</a>
-          <a href="mailto:suresh.37x@gmail.com">email</a>
-          <button onClick={scrollToTop} className="site-footer__top" aria-label="Scroll to top">
-            <ArrowUp size={14} />
+        <div className="site-footer__brand">&copy; {new Date().getFullYear()} {profile.name}</div>
+        <nav className="site-footer__links" aria-label="Pages">
+          <Link to="/about">About</Link>
+          <Link to="/projects">Projects</Link>
+          <Link to="/experience">Experience</Link>
+          <Link to="/stack">Stack</Link>
+          <Link to="/notes">Notes</Link>
+        </nav>
+        <div className="site-footer__right site-footer__links">
+          <a href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">Book a call</a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={`mailto:${profile.email}`}>Email</a>
+          <button type="button" onClick={scrollToTop} className="icon-btn site-footer__top" aria-label="Scroll to top">
+            <ArrowUp size={14} aria-hidden="true" />
           </button>
         </div>
       </div>

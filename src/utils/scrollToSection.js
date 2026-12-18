@@ -1,5 +1,5 @@
 // Scroll so a section sits just under the fixed header, then re-check when the scroll ends.
-// Lazy images and grid snapping can change the page height mid-scroll, which would leave
+// Lazy images can change the page height mid-scroll, which would leave
 // a one-shot scroll short of its target; ponytail: up to 3 corrective hops, no observers.
 
 export function sectionTop(el) {

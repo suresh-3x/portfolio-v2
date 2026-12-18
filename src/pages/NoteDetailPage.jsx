@@ -3,7 +3,11 @@ import { useRouter, Link } from '../router';
 import PagerFooter from '../components/PagerFooter';
 import { notes } from '../data/notes';
 import { profile } from '../data/profile';
-import { Calendar, Clock, ArrowLeft, ArrowRight, CheckCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import Breadcrumbs from '../components/Breadcrumbs';
+import { formatNoteDate } from '../utils/formatNoteDate';
+import { systemFor } from '../data/systems';
+import Flow from '../components/Flow';
 
 export default function NoteDetailPage() {
   const { route } = useRouter();
@@ -12,17 +16,17 @@ export default function NoteDetailPage() {
 
   if (!note) {
     return (
-      <div className="page-container" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-        <h1>Note Not Found</h1>
-        <p style={{ margin: '1rem 0 2rem', opacity: 0.8 }}>
-          The requested engineering note could not be located.
-        </p>
+      <div className="page-container notfound">
+        <h1>Note not found</h1>
+        <p className="notfound__sub">That note moved or never existed.</p>
         <Link to="/notes" className="btn-action btn-action--primary">
-          <ArrowLeft size={14} /> Back to All Notes
+          <ArrowLeft size={14} aria-hidden="true" /> Back to all notes
         </Link>
       </div>
     );
   }
+
+  const system = systemFor(`/notes/${note.slug}`);
 
   // Prev / next note navigation
   const currentIndex = notes.findIndex((n) => n.slug === note.slug);
@@ -31,58 +35,35 @@ export default function NoteDetailPage() {
 
   return (
     <div className="page-container note-article">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <Link to="/notes">Notes</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <span aria-current="page">{note.title}</span>
-      </nav>
+      <Breadcrumbs trail={[{ label: 'Notes', to: '/notes' }]} current={note.title} />
 
-      <header className="page-header" style={{ marginBottom: '1.5rem' }}>
+      <header className="page-header">
         <div className="note-meta">
-          <span className="mono" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Calendar size={13} /> {note.date}
-          </span>
-          <span className="mono" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Clock size={13} /> {note.readingTime || '5 min read'}
-          </span>
+          <span className="mono">{formatNoteDate(note.date)}</span>
+          <span className="mono">{note.readingTime || '5 min read'}</span>
           <span>By {profile.name}</span>
         </div>
 
         <h1>{note.title}</h1>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-          {note.tags.map((tag) => (
-            <span
-              key={tag}
-              className="t-card__badge mono"
-              style={{ fontSize: '0.75rem', padding: '2px 8px' }}
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
+        <ul className="chips" aria-label="Topics">
+          {note.tags.map((tag) => <li key={tag} className="chip">{tag}</li>)}
+        </ul>
       </header>
 
-      {/* Abstract Callout */}
-      <div
-        className="sidebar-box"
-        style={{
-          padding: '1.5rem',
-          margin: '2rem 0',
-          fontStyle: 'italic',
-          lineHeight: '1.7',
-          borderLeft: '3px solid var(--t-accent)'
-        }}
-      >
-        &ldquo;{note.abstract}&rdquo;
-      </div>
+      <p className="note-abstract">{note.abstract}</p>
+
+      {system && (
+        <figure className="sys__viz sys__viz--page">
+          <Flow steps={system.flow} label={`${system.title}: how a request moves through it`} />
+          <figcaption className="sys__caption">{system.caption}</figcaption>
+        </figure>
+      )}
 
       {/* Structured Content Sections */}
       <article className="note-content">
         {note.sections && note.sections.map((section, sIdx) => (
-          <section key={sIdx} style={{ marginBottom: '2.5rem' }}>
+          <section key={sIdx}>
             <h2>{section.heading}</h2>
             {section.paragraphs.map((p, pIdx) => (
               <p key={pIdx}>{p}</p>
@@ -93,7 +74,7 @@ export default function NoteDetailPage() {
         {/* Key Takeaways */}
         {note.takeaways && note.takeaways.length > 0 && (
           <div className="note-takeaways">
-            <h3>Key Architecture Takeaways</h3>
+            <h3>Key takeaways</h3>
             <ul className="highlights-list">
               {note.takeaways.map((takeaway, tIdx) => (
                 <li key={tIdx}>{takeaway}</li>
@@ -103,7 +84,7 @@ export default function NoteDetailPage() {
         )}
       </article>
 
-      <PagerFooter prev={prevNote} next={nextNote} base="/notes" allLabel="all notes" />
+      <PagerFooter prev={prevNote} next={nextNote} base="/notes" allLabel="All notes" />
     </div>
   );
 }

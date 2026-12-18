@@ -1,19 +1,21 @@
 import { test, expect } from '@playwright/test';
 
+const PAGES = ['/', '/about', '/projects', '/projects/revamp-engine', '/experience', '/stack', '/notes', '/notes/zero-fault-wallet'];
+
 test('theme follows the OS setting until the visitor picks one', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-view', 'terminal');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('theme switch flips colors and persists', async ({ page }) => {
+test('theme toggle flips colors and persists', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'light', exact: true }).click();
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
 });
 
 test('old ?view=paper links open light mode', async ({ page }) => {
@@ -36,6 +38,7 @@ test('key content + metrics present in both themes', async ({ page }) => {
   for (const t of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: t });
     await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Suresh Bhandari' })).toBeVisible();
     await expect(page.getByText('Revamp Engine').first()).toBeVisible();
     await expect(page.getByText('T-Systems', { exact: false }).first()).toBeVisible();
     await expect(page.getByText('10K', { exact: false }).first()).toBeVisible();
@@ -43,92 +46,79 @@ test('key content + metrics present in both themes', async ({ page }) => {
   }
 });
 
-test('no em or en dashes in rendered text', async ({ page }) => {
-  for (const t of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: t });
-    await page.goto('/');
+test('no em or en dashes in rendered text on any page', async ({ page }) => {
+  for (const path of PAGES) {
+    await page.goto(path);
     const text = await page.locator('#main').innerText();
-    expect(text).not.toMatch(/[–—]/);
+    expect(text, path).not.toMatch(/[–—]/);
   }
 });
 
-test('navbar menu links always open detailed pages from homepage and subpages', async ({ page }) => {
+test('no page scrolls sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of PAGES) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
+
+test('navbar links open the detailed pages from the homepage and from subpages', async ({ page }) => {
   await page.goto('/');
-
-  // On homepage, clicking "about" opens /about (not /#about)
-  const aboutLink = page.locator('.site-nav__links a', { hasText: 'about' });
-  await expect(aboutLink).toHaveAttribute('href', '/about');
-  await aboutLink.click();
-  await expect(page).toHaveURL(/.*\/about/);
-  await expect(page.locator('h1')).toHaveText(/About Suresh Bhandari/);
-
-  // From /about, clicking "projects" opens /projects
-  const projectsLink = page.locator('.site-nav__links a', { hasText: 'projects' });
-  await expect(projectsLink).toHaveAttribute('href', '/projects');
-  await projectsLink.click();
-  await expect(page).toHaveURL(/.*\/projects/);
-  await expect(page.locator('h1')).toHaveText(/Engineering Projects & Distributed Systems/);
-
-  // From /projects, clicking "about" opens /about
-  await page.locator('.site-nav__links a', { hasText: 'about' }).click();
-  await expect(page).toHaveURL(/.*\/about/);
-  await expect(page.locator('h1')).toHaveText(/About Suresh Bhandari/);
-
-  // From /about, clicking "experience" opens /experience
-  const expLink = page.locator('.site-nav__links a', { hasText: 'experience' });
-  await expect(expLink).toHaveAttribute('href', '/experience');
-  await expLink.click();
-  await expect(page).toHaveURL(/.*\/experience/);
-  await expect(page.locator('h1')).toHaveText(/Engineering Experience & Career History/);
-
-  // From /experience, clicking "stack" opens /stack
-  const stackLink = page.locator('.site-nav__links a', { hasText: 'stack' });
-  await expect(stackLink).toHaveAttribute('href', '/stack');
-  await stackLink.click();
-  await expect(page).toHaveURL(/.*\/stack/);
-  await expect(page.locator('h1')).toHaveText(/Technical Stack & Architectural Skills/);
-
-  // From /stack, clicking "notes" opens /notes
-  const notesLink = page.locator('.site-nav__links a', { hasText: 'notes' });
-  await expect(notesLink).toHaveAttribute('href', '/notes');
-  await notesLink.click();
-  await expect(page).toHaveURL(/.*\/notes/);
-  await expect(page.locator('h1')).toHaveText(/Engineering Notes & Systems Architecture/);
-});
-
-test('homepage sections contain buttons linking to detailed pages in both themes', async ({ page }) => {
-  for (const t of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: t });
-    await page.goto('/');
-
-    // About section has link to /about
-    const aboutBtn = page.locator('#about a[href="/about"]');
-    await expect(aboutBtn).toBeVisible();
-
-    // Work section has link to /projects
-    const workBtn = page.locator('#work a[href="/projects"]');
-    await expect(workBtn).toBeVisible();
-
-    // Experience section has link to /experience
-    const expBtn = page.locator('#experience a[href="/experience"]');
-    await expect(expBtn).toBeVisible();
-
-    // Stack section has link to /stack
-    const stackBtn = page.locator('#stack a[href="/stack"]');
-    await expect(stackBtn).toBeVisible();
-
-    // Notes section has link to /notes
-    const notesBtn = page.locator('#notes a[href="/notes"]');
-    await expect(notesBtn).toBeVisible();
+  const nav = page.locator('.site-nav__links');
+  const steps = [
+    ['About', '/about', /About me\./],
+    ['Projects', '/projects', /Things I've built and run\./],
+    ['About', '/about', /About me\./],
+    ['Experience', '/experience', /Five years of owning production\./],
+    ['Stack', '/stack', /Tools I'd defend in an interview\./],
+    ['Notes', '/notes', /Notes from production\./],
+  ];
+  for (const [name, href, heading] of steps) {
+    const link = nav.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator('h1')).toHaveText(heading);
   }
 });
 
-test('homepage renders exactly 2 rows (4 projects) in both themes', async ({ page }) => {
+test('homepage sections link to their detailed pages in both themes', async ({ page }) => {
   for (const t of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: t });
     await page.goto('/');
-    const cards = page.locator('#work .t-show');
-    await expect(cards).toHaveCount(4);
+    await expect(page.locator('#home a[href="/about"]')).toBeVisible();
+    await expect(page.locator('#work a[href="/projects"]')).toBeVisible();
+    await expect(page.locator('#experience a[href="/experience"]')).toBeVisible();
+    await expect(page.locator('#stack a[href="/stack"]')).toBeVisible();
+    await expect(page.locator('#notes a[href="/notes"]')).toBeVisible();
   }
 });
 
+test('homepage walks through three systems, each with a diagram, plus three smaller builds', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#work .sys')).toHaveCount(3);
+  await expect(page.locator('#work .sys .flow')).toHaveCount(3);
+  await expect(page.locator('#work .sys-card')).toHaveCount(3);
+});
+
+test('the story runs from age 13 to now', async ({ page }) => {
+  await page.goto('/');
+  const steps = page.locator('#home .journey__step');
+  await expect(steps).toHaveCount(5);
+  await expect(steps.first()).toContainText('Age 13');
+  await expect(steps.last()).toContainText('Now');
+});
+
+test('phone menu covers the screen and navigates', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: /menu/i }).first().click();
+  const overlay = page.locator('.site-nav__overlay');
+  await expect(overlay).toBeVisible();
+  const box = await overlay.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(844);
+  await overlay.getByRole('link', { name: 'Projects', exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(overlay).toBeHidden();
+});
