@@ -33,7 +33,7 @@ const Hero = () => {
           I build backend systems that <span className="hero-accent">don&apos;t break</span> under real load.
         </h1>
         <p className="hero-intro">
-          Backend &amp; AI engineer — five years keeping things running for real people: a gaming
+          Backend &amp; AI engineer. Five years keeping things running for real people: a gaming
           platform at 5M+ monthly players, and now 10+ AI agents in production at T-Systems.
         </p>
         <div className="hero-cta">
