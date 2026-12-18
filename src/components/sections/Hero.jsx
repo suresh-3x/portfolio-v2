@@ -28,11 +28,13 @@ const Hero = () => {
     <section className="hero" id="home">
       <div className="hero-main">
         <div className="hero-copy">
-        <h1 className="hero-name">Suresh Bhandari</h1>
+        <div className="hero-pill mono">10K req/s · 5M+ players · 10+ AI agents in prod</div>
+        <h1 className="hero-headline">
+          I build backend systems that <span className="hero-accent">don&apos;t break</span> under real load.
+        </h1>
         <p className="hero-intro">
-          I&apos;m a backend and AI engineer. For five years I&apos;ve kept systems up for real
-          people: a gaming platform with 5M+ monthly players peaking at 10K requests a second, and now
-          10+ AI agents in production at T-Systems.
+          Backend &amp; AI engineer — five years keeping things running for real people: a gaming
+          platform at 5M+ monthly players, and now 10+ AI agents in production at T-Systems.
         </p>
         <div className="hero-cta">
           <a
@@ -121,21 +123,37 @@ const Hero = () => {
           }
         }
 
-        .hero-name {
-          font-family: var(--font-sans);
-          font-size: clamp(3.2rem, min(8.5vw, 13vh), 7.5rem);
-          line-height: 0.95;
-          font-weight: 800;
-          letter-spacing: -0.045em;
-          color: var(--t-text);
+        .hero-pill {
+          display: inline-flex;
+          align-items: center;
+          width: fit-content;
+          padding: 0.4rem 0.85rem;
+          border-radius: 999px;
+          border: 1px solid var(--t-accent);
+          background: var(--t-accent-dim);
+          color: var(--t-accent);
+          font-size: 0.72rem;
+          letter-spacing: 0.01em;
         }
 
+        .hero-headline {
+          margin-top: clamp(1rem, 2.5vh, 1.5rem);
+          max-width: 20ch;
+          font-family: var(--font-sans);
+          font-size: clamp(2.1rem, min(4.6vw, 7.5vh), 4rem);
+          line-height: 1.12;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          color: var(--t-text);
+        }
+        .hero-accent { color: var(--t-accent); }
+
         .hero-intro {
-          margin-top: clamp(1.75rem, 4vh, 2.5rem);
+          margin-top: clamp(1.5rem, 3.5vh, 2rem);
           max-width: 34ch;
           font-family: var(--font-sans);
-          font-size: clamp(1.2rem, 2.1vw, 1.65rem);
-          line-height: 1.5;
+          font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+          line-height: 1.55;
           color: var(--t-muted);
         }
 
@@ -184,8 +202,8 @@ const Hero = () => {
         @media (max-width: 760px) {
           [data-view="terminal"] .hero { padding-top: 56px; }
           .hero-main { padding: 1.5rem 0; justify-content: space-evenly; }
-          .hero-name { font-size: clamp(2.9rem, 13vw, 3.6rem); }
-          .hero-intro { margin-top: 1.1rem; font-size: 1.08rem; line-height: 1.5; }
+          .hero-headline { font-size: clamp(1.9rem, 7.5vw, 2.6rem); max-width: 16ch; }
+          .hero-intro { margin-top: 1rem; font-size: 1.02rem; line-height: 1.5; }
           .hero-cta { margin-top: 1.5rem; }
           .hero-cta__btn { flex: 1; justify-content: center; }
           .hero-logos { margin-top: 1.75rem; padding-top: 1.1rem; gap: 0.85rem; flex-direction: column; }
