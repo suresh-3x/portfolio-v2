@@ -24,7 +24,6 @@ const RULES = [
   // cols:   CSS grid -> whole-cell column widths with a one-cell gap
   // center: centered column -> nearest grid line left of centre (margin-left)
   ['.hero', 'end'],
-  ['.hero-logos', 'line'],
   ['.note-article', 'center'],
   ['.t-about__principles', 'top'],
   ['.t-about__principles li', 'bottom'],

@@ -6,6 +6,8 @@ import 'lenis/dist/lenis.css'
 import './index.css'
 import './styles/terminal.css'
 import './styles/subpages.css'
+// TEMPORARY (design review): palettes + self-hosted fonts for the three looks. See styles/looks.css.
+import './styles/looks.css'
 import App from './App.jsx'
 import { ThemeProvider } from './context/ThemeContext'
 import { RouterProvider } from './router/Router'
