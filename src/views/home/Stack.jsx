@@ -1,15 +1,20 @@
+import { ArrowRight } from 'lucide-react';
+import { primarySkillsets } from '../../data/skills';
 import { Link } from '../../router';
-import StackTable from '../../components/StackTable';
+import StackCard from '../../components/StackCard';
 import SectionHead from '../../components/SectionHead';
 
 export default function Stack() {
   return (
     <section id="stack">
-      <SectionHead title="Stack" sub="Only tools I would defend in an interview.">
-        <Link to="/stack" className="more">Stack page</Link>
+      <SectionHead title="Tools I'd defend in an interview.">
+        <Link to="/stack" className="more">
+          Full stack <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </SectionHead>
-      <div className="sec-body">
-        <StackTable />
+
+      <div className="stack-grid">
+        {primarySkillsets.map((g) => <StackCard key={g.title} group={g} />)}
       </div>
     </section>
   );

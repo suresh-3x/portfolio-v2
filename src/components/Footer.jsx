@@ -30,9 +30,6 @@ export default function Footer() {
             <ArrowUp size={14} aria-hidden="true" />
           </button>
         </div>
-        <p className="site-footer__hint">
-          Press <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>K</kbd> to jump to any page, project or note.
-        </p>
       </div>
     </footer>
   );

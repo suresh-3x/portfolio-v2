@@ -1,8 +1,8 @@
+import { ArrowRight } from 'lucide-react';
 import { Link } from '../router';
-import { systems } from '../data/systems';
+import { primarySkillsets } from '../data/skills';
 import Breadcrumbs from '../components/Breadcrumbs';
-import SectionHead from '../components/SectionHead';
-import StackTable from '../components/StackTable';
+import StackCard from '../components/StackCard';
 
 export default function StackPage() {
   return (
@@ -10,39 +10,26 @@ export default function StackPage() {
       <Breadcrumbs current="Stack" />
 
       <header className="page-header">
-        <h1>Stack</h1>
+        <h1>Tools I&apos;d defend in an interview.</h1>
         <p className="page-header__sub">
-          Four areas, sixteen tools. Everything here has run in production, and I would defend each one in an interview.
+          Four areas, sixteen tools. Everything here has run in production.
         </p>
       </header>
 
-      <div className="doc">
-        <section>
-          <SectionHead title="Tools" sub="What each area is for, and where it was proven." />
-          <div className="sec-body">
-            <StackTable />
-          </div>
-        </section>
+      <div className="stack-grid">
+        {primarySkillsets.map((g) => <StackCard key={g.title} group={g} as="h2" />)}
+      </div>
 
-        <section>
-          <SectionHead title="In production" sub="Where these tools fit together." />
-          <div className="sec-body">
-            <dl className="rows">
-              {systems.map((s) => (
-                <div key={s.id}>
-                  <dt>{s.title}</dt>
-                  <dd>
-                    {s.summary}{' '}
-                    <Link to={s.links[0].to} className="lnk">{s.links[0].label}</Link>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="doc-note" style={{ marginTop: '1.1rem' }}>
-              Every project has a case study with its own stack: <Link to="/projects" className="lnk">Projects</Link>.
-            </p>
-          </div>
-        </section>
+      <div className="cell cta-band">
+        <div>
+          <h2>See this stack in production</h2>
+          <p>Case studies showing how FastAPI, Redis, RabbitMQ and Google ADK fit together.</p>
+        </div>
+        <div className="cta-band__actions">
+          <Link to="/projects" className="btn-action btn-action--primary">
+            See the projects <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   );

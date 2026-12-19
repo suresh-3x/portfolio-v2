@@ -4,7 +4,7 @@ import PagerFooter from '../components/PagerFooter';
 import { projects } from '../data/projects';
 import { profile } from '../data/profile';
 import { systemFor } from '../data/systems';
-import SystemFigure from '../components/SystemFigure';
+import Flow from '../components/Flow';
 import { Github, ExternalLink, ArrowLeft, Maximize2 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 
@@ -48,9 +48,9 @@ export default function ProjectDetailPage() {
 
       <header className="page-header">
         <div className="page-header__meta">
-          <span>{project.category}</span>
-          <span>{project.year}</span>
-          {project.tech_details?.host && <span>Runs on {project.tech_details.host}</span>}
+          <span className="chip">{project.category}</span>
+          <span className="mono">{project.year}</span>
+          {project.tech_details?.host && <span className="chip">Runs on {project.tech_details.host}</span>}
         </div>
 
         <h1>{project.title}</h1>
@@ -73,6 +73,30 @@ export default function ProjectDetailPage() {
       {/* Main Grid: Architecture Deep Dive + Sidebar */}
       <div className="project-detail-grid">
         <div className="detail-main">
+          {project.image && (
+            <figure className="shot">
+              <button
+                type="button"
+                className="shot__canvas"
+                onClick={() => setLightboxImg({ src: imageSrc, caption: project.image_caption || `${project.title} production snapshot` })}
+                aria-label="Open the screenshot full size"
+              >
+                <img
+                  src={imageSrc}
+                  alt={`${project.title} screenshot`}
+                  loading="eager"
+                  decoding="async"
+                  onError={(e) => { e.target.src = '/images/projects/default.svg'; }}
+                />
+              </button>
+              {project.image_caption && (
+                <figcaption className="shot__caption">
+                  <span>{project.image_caption}</span>
+                </figcaption>
+              )}
+            </figure>
+          )}
+
           {/* Problem & Solution */}
           {project.problem && (
             <section className="detail-section">
@@ -92,7 +116,12 @@ export default function ProjectDetailPage() {
           {project.architecture_summary && (
             <section className="detail-section">
               <h2>Architecture and data flow</h2>
-              {system && <SystemFigure system={system} />}
+              {system && (
+                <div className="sys__viz sys__viz--page">
+                  <Flow steps={system.flow} label={`${project.title}: how a job moves through it`} />
+                  <p className="sys__caption">{system.caption}</p>
+                </div>
+              )}
               <p>{project.architecture_summary}</p>
             </section>
           )}
@@ -207,33 +236,6 @@ export default function ProjectDetailPage() {
 
         {/* Sidebar */}
         <aside className="detail-sidebar">
-          {project.image && (
-            <div className="sidebar-box">
-              <h3>Preview</h3>
-              <figure className="shot">
-                <button
-                  type="button"
-                  className="shot__canvas"
-                  onClick={() => setLightboxImg({ src: imageSrc, caption: project.image_caption || `${project.title} production snapshot` })}
-                  aria-label="Open the screenshot full size"
-                >
-                  <img
-                    src={imageSrc}
-                    alt={`${project.title} screenshot`}
-                    loading="eager"
-                    decoding="async"
-                    onError={(e) => { e.target.src = '/images/projects/default.svg'; }}
-                  />
-                </button>
-                {project.image_caption && (
-                  <figcaption className="shot__caption">
-                    <span>{project.image_caption}</span>
-                  </figcaption>
-                )}
-              </figure>
-            </div>
-          )}
-
           {/* Action Links */}
           <div className="sidebar-box">
             <h3>Links</h3>
@@ -243,7 +245,7 @@ export default function ProjectDetailPage() {
                   href={project.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lnk"
+                  className="btn-action btn-action--primary"
                   aria-label={`View GitHub repository for ${project.title}`}
                 >
                   <Github size={16} aria-hidden="true" /> View on GitHub
@@ -254,7 +256,7 @@ export default function ProjectDetailPage() {
                   href={project.links.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lnk"
+                  className="btn-action"
                   aria-label={`Launch live demo for ${project.title}`}
                 >
                   <ExternalLink size={16} aria-hidden="true" /> Open the live demo
@@ -265,7 +267,7 @@ export default function ProjectDetailPage() {
                   href={project.links.external}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="lnk"
+                  className="btn-action"
                   aria-label={`Visit external website for ${project.title}`}
                 >
                   <ExternalLink size={16} aria-hidden="true" /> Visit the site
@@ -282,14 +284,18 @@ export default function ProjectDetailPage() {
           {/* Technology Tags */}
           <div className="sidebar-box">
             <h3>Technologies</h3>
-            <p className="mono">{project.tags.join(', ')}</p>
+            <ul className="chips">
+              {project.tags.map((t) => <li key={t} className="chip">{t}</li>)}
+            </ul>
           </div>
 
           {/* Quick Contact Box */}
           <div className="sidebar-box">
             <h3>Talk about this system</h3>
             <p>Happy to go through the architecture, the limits it hit and how it runs in production.</p>
-            <a href={`mailto:${profile.email}`} className="lnk">Email me about it</a>
+            <a href={`mailto:${profile.email}`} className="btn-action">
+              Email me about it
+            </a>
           </div>
         </aside>
       </div>

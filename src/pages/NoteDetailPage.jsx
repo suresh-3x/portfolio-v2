@@ -7,7 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { formatNoteDate } from '../utils/formatNoteDate';
 import { systemFor } from '../data/systems';
-import SystemFigure from '../components/SystemFigure';
+import Flow from '../components/Flow';
 
 export default function NoteDetailPage() {
   const { route } = useRouter();
@@ -39,9 +39,9 @@ export default function NoteDetailPage() {
 
       <header className="page-header">
         <div className="note-meta">
-          <span>{formatNoteDate(note.date)}</span>
-          <span>{note.readingTime || '5 min read'}</span>
-          <span>{profile.name}</span>
+          <span className="mono">{formatNoteDate(note.date)}</span>
+          <span className="mono">{note.readingTime || '5 min read'}</span>
+          <span>By {profile.name}</span>
         </div>
 
         <h1>{note.title}</h1>
@@ -54,7 +54,10 @@ export default function NoteDetailPage() {
       <p className="note-abstract">{note.abstract}</p>
 
       {system && (
-        <SystemFigure system={system} className="sys__viz--page" />
+        <figure className="sys__viz sys__viz--page">
+          <Flow steps={system.flow} label={`${system.title}: how a request moves through it`} />
+          <figcaption className="sys__caption">{system.caption}</figcaption>
+        </figure>
       )}
 
       {/* Structured Content Sections */}

@@ -408,7 +408,7 @@ test.describe('SEO and Meta Verification', () => {
     // Clicking projects menu item navigates to /projects
     await projectsLink.click();
     await expect(page).toHaveURL(/.*\/projects/);
-    await expect(page.locator('h1')).toHaveText('Projects');
+    await expect(page.locator('h1')).toHaveText(/Things I've built and run\./);
   });
 
   test('all 14 projects render detail pages with valid single h1 and screenshots', async ({ page }) => {
