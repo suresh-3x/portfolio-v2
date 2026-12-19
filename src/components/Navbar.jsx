@@ -7,12 +7,12 @@ import ThemeSwitch from './ThemeSwitch';
 import { scrollToSection } from '../utils/scrollToSection';
 
 const NAV_ITEMS = [
-  { label: 'about', href: '/about' },
-  { label: 'projects', href: '/projects' },
-  { label: 'experience', href: '/experience' },
-  { label: 'stack', href: '/stack' },
-  { label: 'notes', href: '/notes' },
-  { label: 'contact', href: '/#contact' },
+  { label: 'About', href: '/about' },
+  { label: 'Projects', href: '/projects' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Stack', href: '/stack' },
+  { label: 'Notes', href: '/notes' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export default function Navbar() {
@@ -30,7 +30,10 @@ export default function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [menuOpen]);
 
   const go = (e, item) => {
@@ -68,41 +71,42 @@ export default function Navbar() {
 
   const openPalette = () => window.dispatchEvent(new Event('open-command-palette'));
 
+  const isActive = (item) =>
+    (item.href === '/projects' && pathname.startsWith('/projects')) ||
+    (item.href === '/notes' && pathname.startsWith('/notes')) ||
+    item.href === pathname;
+
   return (
+    <>
     <header className={`site-nav${scrolled ? ' is-scrolled' : ''}`}>
-      <div className="site-strip mono">
-        <span className="site-strip__ok"><span className="site-strip__dot" aria-hidden="true" />Available · 60-day notice</span>
-        <span className="site-strip__hide-sm">Senior backend / AI roles</span>
-        <a className="site-strip__cta" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">book a call &rarr;</a>
-      </div>
       <div className="site-nav__inner">
-        <a className="site-nav__mark" href="#home" onClick={(e) => go(e, '#home')}>
-          suresh<span className="site-nav__dot">.</span>bhandari
+        <a className="site-nav__mark" href="/" onClick={(e) => go(e, '/')}>
+          {profile.name}
         </a>
 
-        <nav className="site-nav__links" aria-label="Sections">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              (item.href === '/projects' && pathname.startsWith('/projects')) ||
-              (item.href === '/notes' && pathname.startsWith('/notes')) ||
-              (item.href === pathname);
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                className={isActive ? 'is-active' : ''}
-                onClick={(e) => go(e, item)}
-              >
-                {item.label}
-              </a>
-            );
-          })}
+        <nav className="site-nav__links" aria-label="Pages">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className={isActive(item) ? 'is-active' : ''}
+              aria-current={isActive(item) ? 'page' : undefined}
+              onClick={(e) => go(e, item)}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <div className="site-nav__actions">
+          <a className="site-nav__status" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
+            <span className="dot dot--live" aria-hidden="true" />
+            Available
+            <span className="site-nav__status-cta">Book a call</span>
+          </a>
           <button
             type="button"
-            className="site-nav__cmdk"
+            className="icon-btn site-nav__cmdk"
             onClick={openPalette}
             aria-label="Open command palette"
           >
@@ -112,49 +116,45 @@ export default function Navbar() {
           <ThemeSwitch />
           <button
             type="button"
-            className="site-nav__menu"
+            className="icon-btn site-nav__menu"
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
           >
-            <Menu size={20} aria-hidden="true" />
+            <Menu size={18} aria-hidden="true" />
           </button>
         </div>
       </div>
+    </header>
 
+      {/* Sibling of the header, not a child: the header's backdrop blur would trap a fixed element inside its own box. */}
       <div className={`site-nav__overlay${menuOpen ? ' is-open' : ''}`}>
         <div className="site-nav__overlay-head">
-          <ThemeSwitch />
+          <span className="site-nav__mark">{profile.name}</span>
           <button
             type="button"
-            className="site-nav__close"
+            className="icon-btn site-nav__close"
             onClick={() => setMenuOpen(false)}
             aria-label="Close menu"
           >
-            <X size={24} aria-hidden="true" />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <nav className="site-nav__overlay-links" aria-label="Sections">
-          {NAV_ITEMS.map((item) => {
-            const isActive =
-              (item.href === '/projects' && pathname.startsWith('/projects')) ||
-              (item.href === '/notes' && pathname.startsWith('/notes')) ||
-              (item.href === pathname);
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                className={isActive ? 'is-active' : ''}
-                onClick={(e) => go(e, item)}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-          <a href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
-            book a call &#8599;
-          </a>
+        <nav className="site-nav__overlay-links" aria-label="Pages">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className={isActive(item) ? 'is-active' : ''}
+              onClick={(e) => go(e, item)}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
+        <a className="btn btn--primary site-nav__overlay-cta" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
+          Book a call
+        </a>
       </div>
-    </header>
+    </>
   );
 }

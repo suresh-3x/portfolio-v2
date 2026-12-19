@@ -1,17 +1,14 @@
-import React from 'react';
-import { Link } from '../router/Router';
+import { ArrowRight } from 'lucide-react';
+import { Link } from '../router';
 import { experienceEntries } from '../data/experience';
 import { impactMetrics, profile } from '../data/profile';
-import { Briefcase, Calendar, MapPin, ExternalLink, ArrowRight } from 'lucide-react';
+import Breadcrumbs from '../components/Breadcrumbs';
+import RoleCard from '../components/RoleCard';
 
 export default function ExperiencePage() {
   return (
     <div className="page-container">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <span aria-current="page">Experience</span>
-      </nav>
+      <Breadcrumbs current="Experience" />
 
       <header className="page-header">
         <h1>Five years of owning production.</h1>
@@ -20,8 +17,7 @@ export default function ExperiencePage() {
         </p>
       </header>
 
-      {/* Impact Metrics Banner */}
-      <div className="project-metrics-grid" role="region" aria-label="Career Impact Metrics" style={{ margin: '0 0 3rem' }}>
+      <div className="project-metrics-grid" role="region" aria-label="Career impact metrics">
         {impactMetrics.map((m) => (
           <div className="metric-card" key={m.label}>
             <div className="metric-card__value">{m.value}</div>
@@ -31,85 +27,21 @@ export default function ExperiencePage() {
         ))}
       </div>
 
-      {/* Experience Timeline */}
-      <div className="experience-list" style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
-        {experienceEntries.map((exp) => (
-          <article
-            key={exp.id}
-            className="sidebar-box"
-            style={{ padding: '2rem', borderRadius: '8px' }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
-              <div>
-                <span className="t-card__badge mono" style={{ fontSize: '0.75rem', padding: '2px 8px', marginBottom: '0.5rem', display: 'inline-block' }}>
-                  {exp.type}
-                </span>
-                <h2 style={{ fontSize: '1.35rem', fontWeight: 700, margin: '0.25rem 0' }}>
-                  {exp.role} <span style={{ opacity: 0.6 }}>at</span> {exp.company}
-                </h2>
-                {exp.employer && (
-                  <div style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '0.25rem' }}>
-                    Employed via {exp.employer}
-                  </div>
-                )}
-              </div>
-
-              <div className="xp-page__when" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.35rem' }}>
-                <div className="mono" style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Calendar size={13} /> {exp.period}
-                </div>
-                <div style={{ fontSize: '0.8rem', opacity: 0.7, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <MapPin size={13} /> {exp.location}
-                </div>
-              </div>
-            </div>
-
-            <div style={{ margin: '1.5rem 0' }}>
-              <ul className="highlights-list">
-                {exp.points.map(([k, v]) => (
-                  <li key={k} style={{ marginBottom: '0.85rem' }}>
-                    <strong>{k}</strong> {v}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--t-hairline)' }}>
-              <div style={{ fontSize: '0.8rem', opacity: 0.7 }}>
-                {exp.companyLine}
-              </div>
-              {exp.website && (
-                <a
-                  href={exp.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-action"
-                  style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-                >
-                  <ExternalLink size={12} /> {exp.company}
-                </a>
-              )}
-            </div>
-          </article>
-        ))}
+      <div className="xp-list">
+        {experienceEntries.map((e) => <RoleCard key={e.id} entry={e} detail as="h2" />)}
       </div>
 
-      <div style={{ marginTop: '4rem', textAlign: 'center', padding: '2.5rem', borderRadius: '8px', background: 'var(--t-wash-1)', border: '1px solid var(--t-hairline)' }}>
-        <h2 style={{ fontSize: '1.3rem', marginBottom: '0.75rem' }}>Want the one-page version?</h2>
-        <p style={{ opacity: 0.8, maxWidth: '600px', margin: '0 auto 1.5rem', fontSize: '0.95rem' }}>
-          Same story, recruiter format.
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <a
-            href={profile.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-action btn-action--primary"
-          >
-            Download Resume (PDF)
+      <div className="cell cta-band">
+        <div>
+          <h2>Want the one-page version?</h2>
+          <p>Same story, recruiter format.</p>
+        </div>
+        <div className="cta-band__actions">
+          <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-action btn-action--primary">
+            Download resume (PDF)
           </a>
           <Link to="/projects" className="btn-action">
-            See projects <ArrowRight size={14} />
+            See projects <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
