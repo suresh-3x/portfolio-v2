@@ -8,8 +8,8 @@ export const journey = [
   },
   {
     when: 'Then',
-    title: 'Rooted phones, custom ROMs, years inside Linux.',
-    learned: ['WordPress', 'Android ROMs', 'Linux'],
+    title: 'Rooted phones, custom ROMs, years inside Linux, Kali and open source.',
+    learned: ['WordPress', 'Android ROMs', 'Linux', 'Kali Linux'],
   },
   {
     when: '2021',
