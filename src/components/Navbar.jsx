@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { useLenis } from 'lenis/react';
 import { Menu, X } from 'lucide-react';
 import { profile } from '../data/profile';
 import { useRouter } from '../router';
 import ThemeSwitch from './ThemeSwitch';
-import { scrollToSection } from '../utils/scrollToSection';
+import { scrollToSection, scrollToY } from '../utils/scrollToSection';
 
 const NAV_ITEMS = [
   { label: 'About', href: '/about' },
@@ -18,7 +17,6 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const lenis = useLenis();
   const { pathname, navigate } = useRouter();
 
   useEffect(() => {
@@ -45,8 +43,7 @@ export default function Navbar() {
     if (href === '#home' || href === '/') {
       if (pathname === '/') {
         history.pushState(null, '', '/');
-        if (lenis) lenis.scrollTo(0, { duration: 0.7 });
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToY(0);
       } else {
         navigate('/');
       }
@@ -58,7 +55,7 @@ export default function Navbar() {
         const el = document.querySelector('#contact');
         if (el) {
           history.pushState(null, '', '#contact');
-          scrollToSection(lenis, el);
+          scrollToSection(el);
         }
       } else {
         navigate('/#contact');

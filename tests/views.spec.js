@@ -189,7 +189,7 @@ test('the page background is flat: no gradient anywhere except the light on the 
       }
       return found;
     });
-    expect(gradients.filter((g) => g !== 'journey::before'), path).toEqual([]);
+    expect(gradients.filter((g) => g !== 'journey__light'), path).toEqual([]);
   }
 });
 
@@ -334,4 +334,68 @@ test('the projects page is one even grid: no oversized first card', async ({ pag
   expect(cards.length).toBe(14);
   expect(spread(cards.map((b) => b.w))).toBeLessThanOrEqual(1);
   expect(spread(cards.map((b) => b.h))).toBeLessThanOrEqual(1);
+});
+
+// ---------- Motion: nothing that makes the page work while it sits still ----------
+
+test('animations only move transform and opacity, so they run off the main thread', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.waitForTimeout(700);
+  const props = await page.evaluate(() => {
+    const ignore = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+    const running = document.getAnimations().filter((a) => a.playState === 'running');
+    return [...new Set(running.flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k))).filter((k) => !ignore.has(k)))].sort();
+  });
+  expect(props).toEqual(['opacity', 'transform']);
+});
+
+test('a page at rest costs nothing: no script and no restyling between frames', async ({ page }) => {
+  for (const path of ['/', '/projects']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1200);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Performance.enable');
+    const read = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+    const before = await read();
+    await page.waitForTimeout(2500);
+    const after = await read();
+    // the story line keeps animating during this window; it must not touch the main thread
+    expect(after.RecalcStyleCount - before.RecalcStyleCount, `${path} restyles while idle`).toBeLessThanOrEqual(2);
+    expect(after.LayoutCount - before.LayoutCount, `${path} layouts while idle`).toBeLessThanOrEqual(1);
+    expect((after.ScriptDuration - before.ScriptDuration) * 1000, `${path} script ms while idle`).toBeLessThan(20);
+    await cdp.detach();
+  }
+});
+
+test('scrolling is native: no scroll library, and section links still land under the header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.className)).not.toContain('lenis');
+  await page.goto('/#principles');
+  await expect.poll(async () => page.evaluate(() => {
+    const top = document.querySelector('#principles').getBoundingClientRect().top;
+    const nav = document.querySelector('.site-nav').getBoundingClientRect().bottom;
+    return Math.round(top - nav);
+  }), { timeout: 5000 }).toBe(16);
+  await page.locator('.site-footer__top').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBe(0);
+});
+
+test('project screenshots load as light WebP copies, with the PNG kept for the full-size view', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects');
+  const first = page.locator('.pj-card img').first();
+  await expect.poll(() => first.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(await first.evaluate((img) => img.currentSrc)).toMatch(/\.webp$/);
+  expect(await first.evaluate((img) => img.naturalWidth)).toBeLessThanOrEqual(1440);
+
+  await page.goto('/projects/revamp-engine');
+  const shot = page.locator('.shot img').first();
+  await expect.poll(() => shot.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(await shot.evaluate((img) => img.currentSrc)).toMatch(/\.webp$/);
+  await page.getByRole('button', { name: 'Open the screenshot full size' }).click();
+  await expect(page.locator('.lightbox-img')).toHaveAttribute('src', /\.png$/);
 });
