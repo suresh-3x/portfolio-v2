@@ -1,0 +1,205 @@
+{
+  "systems": [
+    {
+      "id": "wallet",
+      "title": "Wallet engine",
+      "where": "Gridlogic",
+      "when": "2023 to 2025",
+      "summary": "Real money under live tournament load. Requests are idempotent, events stay in order per user, and the ledger is only ever appended to.",
+      "stats": [
+        {
+          "value": "5M+",
+          "label": "monthly players"
+        },
+        {
+          "value": "10K req/s",
+          "label": "at peak"
+        },
+        {
+          "value": "0",
+          "label": "data loss"
+        }
+      ],
+      "flow": [
+        {
+          "name": "Request",
+          "note": "client idempotency key",
+          "gate": false
+        },
+        {
+          "name": "Redis",
+          "note": "duplicate check, cached result",
+          "gate": false
+        },
+        {
+          "name": "RabbitMQ",
+          "note": "hashed by user, strict FIFO",
+          "gate": false
+        },
+        {
+          "name": "Ledger",
+          "note": "immutable debit and credit pairs",
+          "gate": false
+        }
+      ],
+      "caption": "Three failed attempts move an event to a dead letter exchange and page on-call. Other users keep flowing.",
+      "links": [
+        {
+          "label": "Read the write-up",
+          "to": "/notes/zero-fault-wallet"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "title": "AI agent platform",
+      "where": "T-Systems",
+      "when": "2025 to now",
+      "summary": "Knowledge-graph RAG and a Google ADK orchestration layer. Answers that took 40 minutes of searching now arrive grounded, with sources.",
+      "stats": [
+        {
+          "value": "<2 min",
+          "label": "to answer, was 40 min"
+        },
+        {
+          "value": "<400 ms",
+          "label": "to first token"
+        },
+        {
+          "value": "10+",
+          "label": "agents in production"
+        }
+      ],
+      "flow": [
+        {
+          "name": "Sources",
+          "note": "wikis, PDFs, sheets, diagrams",
+          "gate": false
+        },
+        {
+          "name": "Index",
+          "note": "embeddings and a knowledge graph",
+          "gate": false
+        },
+        {
+          "name": "Retrieve",
+          "note": "chunks with source and confidence",
+          "gate": false
+        },
+        {
+          "name": "Agent",
+          "note": "Google ADK, grounded prompt",
+          "gate": false
+        },
+        {
+          "name": "Stream",
+          "note": "SSE with citations",
+          "gate": false
+        }
+      ],
+      "caption": "If the retrieved chunks do not contain the answer, the agent says so instead of guessing.",
+      "links": [
+        {
+          "label": "Read the write-up",
+          "to": "/notes/rag-over-60-docs"
+        }
+      ]
+    },
+    {
+      "id": "revamp",
+      "title": "Revamp Engine",
+      "where": "Personal project",
+      "when": "2026",
+      "summary": "A 24/7 agent pipeline where the queue, not the LLM, is the spine. A model outage stalls one queue and nothing else.",
+      "stats": [
+        {
+          "value": "24/7",
+          "label": "on a Raspberry Pi 4B"
+        },
+        {
+          "value": "4",
+          "label": "isolated queues"
+        },
+        {
+          "value": "1",
+          "label": "human approves every deploy"
+        }
+      ],
+      "flow": [
+        {
+          "name": "q:scrape",
+          "note": "finds builder sites",
+          "gate": false
+        },
+        {
+          "name": "q:import",
+          "note": "property listings",
+          "gate": false
+        },
+        {
+          "name": "q:ai",
+          "note": "circuit breaker",
+          "gate": true
+        },
+        {
+          "name": "build",
+          "note": "Astro preview",
+          "gate": false
+        },
+        {
+          "name": "approve",
+          "note": "human sign-off",
+          "gate": true
+        },
+        {
+          "name": "q:deploy",
+          "note": "Vercel or Netlify",
+          "gate": false
+        }
+      ],
+      "caption": "SQLite in WAL mode is the source of truth. Redis is a hot cache, rebuilt from it on boot.",
+      "links": [
+        {
+          "label": "Case study",
+          "to": "/projects/revamp-engine"
+        },
+        {
+          "label": "Read the write-up",
+          "to": "/notes/queue-is-the-spine"
+        }
+      ]
+    }
+  ],
+  "more": [
+    {
+      "slug": "mcwm-straddle-edge",
+      "title": "StraddleEDGE",
+      "kind": "Trading terminal",
+      "year": 2026,
+      "text": "Critical-path JavaScript cut from 12 bundles to 5, so live option chains render through the opening bell.",
+      "statValue": "<250 ms",
+      "statLabel": "option chain updates",
+      "note": "zero-blocking-trading-terminal"
+    },
+    {
+      "slug": "tm-nlp-interface",
+      "title": "tm",
+      "kind": "Open source CLI",
+      "year": 2024,
+      "text": "Plain English to tmux commands with a tokenizer and a synonym map. No LLM, no dependencies.",
+      "statValue": "7.6 µs",
+      "statLabel": "to parse a command",
+      "note": "sub-millisecond-deterministic-nlp"
+    },
+    {
+      "slug": "nomad-mind",
+      "title": "Nomad Mind",
+      "kind": "RAG over video",
+      "year": 2025,
+      "text": "Travel answers grounded in what vlog creators actually said, each one cited to a timestamp.",
+      "statValue": "100%",
+      "statLabel": "of answers cite a timestamp",
+      "note": "temporal-video-rag"
+    }
+  ]
+}

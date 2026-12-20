@@ -1,0 +1,166 @@
+{
+  "roles": [
+    {
+      "id": "t-systems-pixeldust",
+      "role": "Backend Engineer",
+      "company": "T-Systems",
+      "employer": "Pixeldust Technologies",
+      "companyLine": "Employed by Pixeldust Technologies, deployed to T-Systems (Deutsche Telekom subsidiary) on contract · Mumbai, India",
+      "website": "https://t-systems.com",
+      "location": "Mumbai, India",
+      "period": "Sept 2025 to Present",
+      "type": "Hybrid",
+      "startYear": 2025,
+      "startMonth": 9,
+      "endYear": null,
+      "endMonth": null,
+      "meta": "via Pixeldust · German team",
+      "intro": "Internal AI platform at Deutsche Telekom. Sole backend engineer on a distributed European team.",
+      "points": [
+        {
+          "metric": "40 min → <2 min",
+          "text": "knowledge search time, after I built a knowledge-graph RAG system over wikis, PDFs, sheets and diagrams."
+        },
+        {
+          "metric": "10+ agents",
+          "text": "shipped to production on a Google ADK orchestration layer I architected."
+        },
+        {
+          "metric": "End to end:",
+          "text": "API contracts with data science, chat history, JWT auth, streamed responses, cloud deploys and CI/CD."
+        }
+      ],
+      "tags": [
+        "Google ADK",
+        "RAG",
+        "JWT",
+        "HTTP streaming",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "gridlogic",
+      "role": "System Engineer",
+      "company": "Gridlogic",
+      "employer": "",
+      "companyLine": "Gurgaon, India (Remote)",
+      "website": "https://gridlogic.in",
+      "location": "Gurgaon, India",
+      "period": "Mar 2023 to May 2025",
+      "type": "Remote",
+      "startYear": 2023,
+      "startMonth": 3,
+      "endYear": 2025,
+      "endMonth": 5,
+      "meta": "remote · 6 to 7 engineer platform team",
+      "intro": "Real-money gaming platform. I owned the wallet, payments and payment-provider integrations.",
+      "points": [
+        {
+          "metric": "0 data loss",
+          "text": "on wallet and payments for 5M+ monthly players, through idempotent transactions, audit logs and RabbitMQ-driven consistency."
+        },
+        {
+          "metric": "10K req/s",
+          "text": "at peak, with 30K to 40K transactions a day during tournaments."
+        },
+        {
+          "metric": "~30% fewer",
+          "text": "mid-game errors after tracing a transient engine bug through millions of RabbitMQ messages."
+        },
+        {
+          "metric": "Dashboards",
+          "text": "for revenue, cohorts and churn that ops used to tune player incentives."
+        }
+      ],
+      "tags": [
+        "Python",
+        "RabbitMQ",
+        "PostgreSQL",
+        "Redis",
+        "Payments"
+      ]
+    },
+    {
+      "id": "stride-ahead-lead",
+      "role": "Platform Engineering Owner (returned)",
+      "company": "Stride Ahead",
+      "employer": "",
+      "companyLine": "Delhi, India (Remote)",
+      "website": "https://strideahead.io",
+      "location": "Delhi, India",
+      "period": "May 2025 to Aug 2025",
+      "type": "Remote",
+      "startYear": 2025,
+      "startMonth": 5,
+      "endYear": 2025,
+      "endMonth": 8,
+      "meta": "remote · rehired",
+      "intro": "Came back for a short stint to stabilize the platform I had built, then joined T-Systems.",
+      "points": [
+        {
+          "metric": "4 h → 15 min",
+          "text": "release cycle after rebuilding CI/CD on GitHub Actions. Daily deploys became normal."
+        },
+        {
+          "metric": "4 weeks",
+          "text": "to kill a recurring session corruption bug, by consolidating auth and token flows across 5+ services."
+        },
+        {
+          "metric": "2 to 3 engineers",
+          "text": "mentored while standardizing the architecture."
+        }
+      ],
+      "tags": [
+        "GitHub Actions",
+        "Microservices",
+        "Auth"
+      ]
+    },
+    {
+      "id": "stride-ahead-sde-senior",
+      "role": "Founding Engineer, then Senior SDE",
+      "company": "Stride Ahead",
+      "employer": "",
+      "companyLine": "Delhi, India (Remote)",
+      "website": "https://strideahead.io",
+      "location": "Delhi, India",
+      "period": "Mar 2021 to Mar 2023",
+      "type": "Remote",
+      "startYear": 2021,
+      "startMonth": 3,
+      "endYear": 2023,
+      "endMonth": 3,
+      "meta": "remote · founding engineer",
+      "intro": "Learning and assessment platform for B2B and B2C users. Joined as founding engineer, ended up owning production.",
+      "points": [
+        {
+          "metric": "Sole owner",
+          "text": "of production after the CTO left, six months in. Built infra from scratch on AWS, Docker, Nginx and GitHub Actions."
+        },
+        {
+          "metric": "0 → 50K MAU",
+          "text": "on a learning platform I moved from monolith to microservices."
+        },
+        {
+          "metric": "2 to 3x revenue",
+          "text": "across 8 B2B clients after promotion to Senior SDE at month 10."
+        },
+        {
+          "metric": "5-person team",
+          "text": "hired from zero. I ran 10+ interviews and made the final calls."
+        },
+        {
+          "metric": "99.9%+ uptime",
+          "text": "across 10+ servers with blue-green deploys and auto-scaling."
+        }
+      ],
+      "tags": [
+        "Python",
+        "Django",
+        "AWS",
+        "Docker",
+        "Nginx"
+      ]
+    }
+  ]
+}

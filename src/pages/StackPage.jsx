@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from '../router';
 import { primarySkillsets } from '../data/skills';
+import { pages } from '../data/site';
 import Breadcrumbs from '../components/Breadcrumbs';
 import StackCard from '../components/StackCard';
 
@@ -10,10 +11,8 @@ export default function StackPage() {
       <Breadcrumbs current="Stack" />
 
       <header className="page-header">
-        <h1>Tools I&apos;d defend in an interview.</h1>
-        <p className="page-header__sub">
-          Four areas, sixteen tools. Everything here has run in production.
-        </p>
+        <h1>{pages.stack.title}</h1>
+        <p className="page-header__sub">{pages.stack.sub}</p>
       </header>
 
       <div className="stack-grid">
@@ -22,8 +21,8 @@ export default function StackPage() {
 
       <div className="cta-band">
         <div>
-          <h2>See this stack in production</h2>
-          <p>Case studies showing how FastAPI, Redis, RabbitMQ and Google ADK fit together.</p>
+          <h2>{pages.stack.ctaTitle}</h2>
+          <p>{pages.stack.ctaText}</p>
         </div>
         <div className="cta-band__actions">
           <Link to="/projects" className="btn-action btn-action--primary">

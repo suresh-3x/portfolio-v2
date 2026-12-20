@@ -1,0 +1,56 @@
+{
+  "steps": [
+    {
+      "when": "Age 13",
+      "title": "First web pages, on free hosting.",
+      "learned": [
+        "HTML",
+        "CSS",
+        "cPanel"
+      ],
+      "current": false
+    },
+    {
+      "when": "Then",
+      "title": "Rooted phones, custom ROMs, years inside Linux, Kali and open source.",
+      "learned": [
+        "WordPress",
+        "Android ROMs",
+        "Linux",
+        "Kali Linux"
+      ],
+      "current": false
+    },
+    {
+      "when": "2021",
+      "title": "Founding engineer. Took a platform from 0 to 50K monthly users.",
+      "learned": [
+        "Python",
+        "Django",
+        "AWS",
+        "Docker"
+      ],
+      "current": false
+    },
+    {
+      "when": "2023",
+      "title": "Payments for 5M+ monthly players, peaking at 10K req/s.",
+      "learned": [
+        "RabbitMQ",
+        "PostgreSQL",
+        "Redis"
+      ],
+      "current": false
+    },
+    {
+      "when": "Now",
+      "title": "10+ AI agents in production at T-Systems.",
+      "learned": [
+        "Google ADK",
+        "RAG",
+        "HTTP streaming"
+      ],
+      "current": true
+    }
+  ]
+}

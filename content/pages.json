@@ -1,0 +1,25 @@
+{
+  "about": {
+    "title": "About me."
+  },
+  "projects": {
+    "title": "Things I've built and run.",
+    "sub": "Production systems, AI pipelines and open source work. Each one has a case study."
+  },
+  "experience": {
+    "title": "Five years of owning production.",
+    "sub": "Payments at 5M+ MAU, a platform built from zero, and AI agents at Deutsche Telekom. Metric first, details after.",
+    "ctaTitle": "Want the one-page version?",
+    "ctaText": "Same story, recruiter format."
+  },
+  "stack": {
+    "title": "Tools I'd defend in an interview.",
+    "sub": "Four areas, sixteen tools. Everything here has run in production.",
+    "ctaTitle": "See this stack in production",
+    "ctaText": "Case studies showing how FastAPI, Redis, RabbitMQ and Google ADK fit together."
+  },
+  "notes": {
+    "title": "Notes from production.",
+    "sub": "Short write-ups on queues, payments and AI pipelines, mostly about what broke and why."
+  }
+}

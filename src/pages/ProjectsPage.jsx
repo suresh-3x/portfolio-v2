@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { projects, projectCategories } from '../data/projects';
+import { pages } from '../data/site';
 import { Link } from '../router/Router';
 import Breadcrumbs from '../components/Breadcrumbs';
 
@@ -41,10 +42,8 @@ export default function ProjectsPage() {
       <Breadcrumbs current="Projects" />
 
       <header className="page-header">
-        <h1>Things I've built and run.</h1>
-        <p className="page-header__sub">
-          Production systems, AI pipelines and open source work. Each one has a case study.
-        </p>
+        <h1>{pages.projects.title}</h1>
+        <p className="page-header__sub">{pages.projects.sub}</p>
       </header>
 
       <div className="filter-bar">

@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from '../router';
 import { experienceEntries } from '../data/experience';
 import { impactMetrics, profile } from '../data/profile';
+import { pages } from '../data/site';
 import Breadcrumbs from '../components/Breadcrumbs';
 import RoleCard from '../components/RoleCard';
 
@@ -14,10 +15,8 @@ export default function ExperiencePage() {
       <Breadcrumbs current="Experience" />
 
       <header className="page-header">
-        <h1>Five years of owning production.</h1>
-        <p className="page-header__sub">
-          Payments at 5M+ MAU, a platform built from zero, and AI agents at Deutsche Telekom. Metric first, details after.
-        </p>
+        <h1>{pages.experience.title}</h1>
+        <p className="page-header__sub">{pages.experience.sub}</p>
       </header>
 
       <div className="project-metrics-grid" role="region" aria-label="Career impact metrics">
@@ -36,8 +35,8 @@ export default function ExperiencePage() {
 
       <div className="cta-band">
         <div>
-          <h2>Want the one-page version?</h2>
-          <p>Same story, recruiter format.</p>
+          <h2>{pages.experience.ctaTitle}</h2>
+          <p>{pages.experience.ctaText}</p>
         </div>
         <div className="cta-band__actions">
           <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-action btn-action--primary">

@@ -1,4 +1,5 @@
 import { profile, summary, education } from '../data/profile';
+import { pages } from '../data/site';
 import Breadcrumbs from '../components/Breadcrumbs';
 import Journey from '../components/Journey';
 import PrincipleList from '../components/PrincipleList';
@@ -14,7 +15,7 @@ export default function AboutPage() {
       <Breadcrumbs current="About" />
 
       <header className="page-header">
-        <h1>About me.</h1>
+        <h1>{pages.about.title}</h1>
         <p className="page-header__sub">
           {profile.title} based in {profile.location}.
         </p>
