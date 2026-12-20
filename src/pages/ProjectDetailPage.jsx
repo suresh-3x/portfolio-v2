@@ -5,7 +5,7 @@ import { projects } from '../data/projects';
 import { profile } from '../data/profile';
 import { systemFor } from '../data/systems';
 import Flow from '../components/Flow';
-import { Github, ExternalLink, ArrowLeft, Maximize2 } from 'lucide-react';
+import { ArrowLeft, Maximize2 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 
 // tech_details keys are snake_case in the data: show them as plain labels.
@@ -248,7 +248,7 @@ export default function ProjectDetailPage() {
                   className="btn-action btn-action--primary"
                   aria-label={`View GitHub repository for ${project.title}`}
                 >
-                  <Github size={16} aria-hidden="true" /> View on GitHub
+                  View on GitHub
                 </a>
               )}
               {project.links?.demo && (
@@ -259,7 +259,7 @@ export default function ProjectDetailPage() {
                   className="btn-action"
                   aria-label={`Launch live demo for ${project.title}`}
                 >
-                  <ExternalLink size={16} aria-hidden="true" /> Open the live demo
+                  Open the live demo
                 </a>
               )}
               {project.links?.external && (
@@ -270,7 +270,7 @@ export default function ProjectDetailPage() {
                   className="btn-action"
                   aria-label={`Visit external website for ${project.title}`}
                 >
-                  <ExternalLink size={16} aria-hidden="true" /> Visit the site
+                  Visit the site
                 </a>
               )}
               {!project.links?.github && !project.links?.demo && !project.links?.external && (

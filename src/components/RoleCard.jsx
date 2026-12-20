@@ -1,16 +1,14 @@
 import { ExternalLink } from 'lucide-react';
-import CompanyLogo from './CompanyLogo';
 
-// One role: who and when on the left, what changed on the right.
+// One role as an open row: who and when on the left, what changed on the right.
 // `limit` caps the results shown (homepage); `detail` adds the employer line and site link (/experience).
 export default function RoleCard({ entry: e, limit, detail = false, as = 'h3' }) {
   const Heading = as;
   const points = limit ? e.points.slice(0, limit) : e.points;
   return (
-    <article className="cell xp-role">
+    <article className="xp-role">
       <div>
         <p className="xp-role__co">
-          <CompanyLogo logo={{ domain: e.logos[0].domain, company: e.company }} />
           {e.company}
           {!e.end && <span className="dot dot--live" role="img" aria-label="Current role" />}
         </p>

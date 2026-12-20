@@ -5,8 +5,6 @@ import { Link } from '../../router';
 import Flow from '../../components/Flow';
 import SectionHead from '../../components/SectionHead';
 
-const cards = moreSystems.map((m) => ({ ...m, project: projects.find((p) => p.slug === m.slug) }));
-
 export default function Systems() {
   return (
     <section id="work">
@@ -54,11 +52,8 @@ export default function Systems() {
         ))}
 
         <div className="sys-more">
-          {cards.map((c) => (
+          {moreSystems.map((c) => (
             <article className="cell sys-card" key={c.slug}>
-              <Link to={`/projects/${c.slug}`} className="sys-card__img" aria-label={`${c.title} case study`}>
-                <img src={c.project.image} alt={`${c.title} screenshot`} loading="lazy" decoding="async" />
-              </Link>
               <div className="sys-card__body">
                 <p className="sys__meta">
                   <b>{c.kind}</b>

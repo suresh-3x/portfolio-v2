@@ -146,3 +146,29 @@ test('the story line is the only thing that moves on its own', async ({ page }) 
     document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName));
   expect(running.sort()).toEqual(['journey-land', 'journey-run']);
 });
+
+test('cards are kept for proof only: hero numbers and systems on the homepage, none on the text pages', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.cell')).toHaveCount(8);
+  await expect(page.locator('.hero-proof .cell')).toHaveCount(2);
+  await expect(page.locator('#work .cell')).toHaveCount(6);
+  for (const path of ['/about', '/experience', '/stack', '/notes', '/notes/queue-is-the-spine']) {
+    await page.goto(path);
+    await expect(page.locator('.cell'), path).toHaveCount(0);
+  }
+});
+
+test('notes are listed newest first on the homepage and on the notes page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#notes .note-row')).toHaveCount(4);
+  await page.goto('/notes');
+  const rows = page.locator('.note-row');
+  await expect(rows).toHaveCount(6);
+  const dates = await rows.locator('.note-row__meta').allInnerTexts();
+  const stamps = dates.map((d) => Date.parse(`1 ${d.split(',')[0]}`));
+  expect(stamps.every((t) => !Number.isNaN(t))).toBe(true);
+  expect([...stamps].sort((a, b) => b - a)).toEqual(stamps);
+  await rows.first().locator('a').click();
+  await expect(page).toHaveURL(/\/notes\/.+/);
+  await expect(page.locator('h1')).toHaveCount(1);
+});

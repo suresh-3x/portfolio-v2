@@ -20,7 +20,7 @@ export default function StackPage() {
         {primarySkillsets.map((g) => <StackCard key={g.title} group={g} as="h2" />)}
       </div>
 
-      <div className="cell cta-band">
+      <div className="cta-band">
         <div>
           <h2>See this stack in production</h2>
           <p>Case studies showing how FastAPI, Redis, RabbitMQ and Google ADK fit together.</p>

@@ -5,6 +5,9 @@ import { impactMetrics, profile } from '../data/profile';
 import Breadcrumbs from '../components/Breadcrumbs';
 import RoleCard from '../components/RoleCard';
 
+// Newest first by start date, the same order as the homepage.
+const roles = [...experienceEntries].sort((a, b) => b.year * 12 + b.month - (a.year * 12 + a.month));
+
 export default function ExperiencePage() {
   return (
     <div className="page-container">
@@ -28,10 +31,10 @@ export default function ExperiencePage() {
       </div>
 
       <div className="xp-list">
-        {experienceEntries.map((e) => <RoleCard key={e.id} entry={e} detail as="h2" />)}
+        {roles.map((e) => <RoleCard key={e.id} entry={e} detail as="h2" />)}
       </div>
 
-      <div className="cell cta-band">
+      <div className="cta-band">
         <div>
           <h2>Want the one-page version?</h2>
           <p>Same story, recruiter format.</p>

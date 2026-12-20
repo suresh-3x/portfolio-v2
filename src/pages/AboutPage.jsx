@@ -1,9 +1,12 @@
-import { ArrowRight, CalendarDays, FileText, Github, Linkedin, Mail } from 'lucide-react';
-import { Link } from '../router';
 import { profile, summary, education } from '../data/profile';
-import { principles } from '../data/principles';
 import Breadcrumbs from '../components/Breadcrumbs';
 import Journey from '../components/Journey';
+import PrincipleList from '../components/PrincipleList';
+
+// The bio is one long paragraph in the data. Shown as three: where I started,
+// the professional work, and what I care about.
+const sentences = summary.split(/(?<=\.)\s+/);
+const bio = [sentences.slice(0, 3), sentences.slice(3, 6), sentences.slice(6)].map((part) => part.join(' ')).filter(Boolean);
 
 export default function AboutPage() {
   return (
@@ -21,45 +24,28 @@ export default function AboutPage() {
         <div className="detail-main">
           <section className="detail-section">
             <h2>How I got here</h2>
-            <div className="cell">
-              <Journey stacked />
-            </div>
-            <p>{summary}</p>
+            <Journey stacked />
+            {bio.map((p) => <p key={p}>{p}</p>)}
           </section>
 
           <section className="detail-section">
             <h2>How I build</h2>
-            <div className="about-principles">
-              {principles.map((p) => (
-                <article className="cell principle" key={p.title}>
-                  <h3 className="principle__title">{p.title}</h3>
-                  <p className="principle__text">{p.text}</p>
-                  {p.to && (
-                    <Link to={p.to} className="more">
-                      {p.to.startsWith('/notes') ? 'Where I learned it' : 'See it in a system'}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  )}
-                </article>
-              ))}
-            </div>
+            <PrincipleList className="about-principles" />
           </section>
 
           <section className="detail-section">
             <h2>Education</h2>
-            <div className="cell">
-              <div className="edu">
-                <div>
-                  <h3 className="edu__degree">{education.degree}</h3>
-                  <p className="edu__school">{education.universityFull} ({education.university})</p>
-                </div>
-                <span className="edu__when">{education.period}</span>
+            <div className="edu">
+              <div>
+                <h3 className="edu__degree">{education.degree}</h3>
+                <p className="edu__school">{education.universityFull} ({education.university})</p>
               </div>
-              <div className="edu__facts">
-                <span className="chip">{education.gpa}</span>
-                <span>{education.note}</span>
-                <span>{education.location}</span>
-              </div>
+              <span className="edu__when">{education.period}</span>
+            </div>
+            <div className="edu__facts">
+              <span>{education.gpa}</span>
+              <span>{education.note}</span>
+              <span>{education.location}</span>
             </div>
           </section>
         </div>
@@ -69,20 +55,12 @@ export default function AboutPage() {
             <h3>Get in touch</h3>
             <div className="action-links">
               <a href={profile.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-action btn-action--primary">
-                <CalendarDays size={15} aria-hidden="true" /> Book a call
+                Book a call
               </a>
-              <a href={`mailto:${profile.email}`} className="btn-action">
-                <Mail size={15} aria-hidden="true" /> {profile.email}
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <Linkedin size={15} aria-hidden="true" /> LinkedIn
-              </a>
-              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <Github size={15} aria-hidden="true" /> GitHub
-              </a>
-              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-action">
-                <FileText size={15} aria-hidden="true" /> Resume (PDF)
-              </a>
+              <a href={`mailto:${profile.email}`} className="btn-action">{profile.email}</a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-action">LinkedIn</a>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-action">GitHub</a>
+              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn-action">Resume (PDF)</a>
             </div>
           </div>
         </aside>
