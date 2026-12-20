@@ -10,11 +10,7 @@ export default function Journey({ stacked = false }) {
         <li key={step.when} className={`journey__step${step.current ? ' is-current' : ''}`}>
           <span className="journey__when">{step.when}</span>
           <p className="journey__title">{step.title}</p>
-          <ul className="chips" aria-label="Picked up along the way">
-            {step.learned.map((s) => (
-              <li key={s} className="chip">{s}</li>
-            ))}
-          </ul>
+          <span className="journey__tools">{step.learned.join(', ')}</span>
         </li>
       ))}
     </ol>

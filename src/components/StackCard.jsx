@@ -9,7 +9,7 @@ export default function StackCard({ group: g, as = 'h3' }) {
   return (
     <article className="cell stack-card">
       <div className="stack-card__head">
-        <span className="stack-card__icon" aria-hidden="true"><Icon size={17} /></span>
+        <span className="stack-card__icon" aria-hidden="true"><Icon size={18} /></span>
         <Heading className="stack-card__title">{g.title}</Heading>
       </div>
       <p className="stack-card__sum">{g.summary}</p>

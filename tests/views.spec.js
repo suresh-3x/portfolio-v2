@@ -122,3 +122,27 @@ test('phone menu covers the screen and navigates', async ({ page }) => {
   await expect(page).toHaveURL(/\/projects$/);
   await expect(overlay).toBeHidden();
 });
+
+test('the name spans the full width of the grid at every size', async ({ page }) => {
+  for (const width of [1440, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const fit = await page.evaluate(() => {
+      const name = document.querySelector('.hero-name');
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      return range.getBoundingClientRect().width / document.querySelector('.hero-top').getBoundingClientRect().width;
+    });
+    expect(fit, `width ${width}`).toBeGreaterThan(0.97);
+    expect(fit, `width ${width}`).toBeLessThan(1.02);
+  }
+});
+
+test('the story line is the only thing that moves on its own', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(700);
+  const running = await page.evaluate(() =>
+    document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName));
+  expect(running.sort()).toEqual(['journey-land', 'journey-run']);
+});

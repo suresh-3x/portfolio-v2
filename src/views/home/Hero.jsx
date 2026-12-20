@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Clock, FileText, Github, Globe, Hourglass, Linkedin, Mail, MapPin, Plane } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { profile, coreStack } from '../../data/profile';
 import { experienceEntries } from '../../data/experience';
 import { Link } from '../../router';
-import CompanyLogo from '../../components/CompanyLogo';
 import Journey from '../../components/Journey';
 
 const current = experienceEntries.find((e) => !e.end);
 const gridlogic = experienceEntries.find((e) => e.id === 'gridlogic');
-const [relocating, remote] = profile.relocation.split(' · ');
+const relocation = profile.relocation.replace(' · ', ', ');
 
-// Headline figures for the two right-hand cells. They mirror `points` in experience.js.
+// Headline figures for the two proof cells. They mirror `points` in experience.js.
 const nowStats = [
   ['10+', 'agents in production'],
   ['40 min → <2 min', 'knowledge search'],
@@ -46,88 +45,41 @@ function Stats({ items }) {
   );
 }
 
+// The top of the homepage: the name across the full grid, one sentence and two actions,
+// the story from age 13 to now, then two cells of proof.
 export default function Hero() {
   const time = useMumbaiTime();
 
   return (
-    <section className="bento" id="home">
-      <div className="cell hero-intro">
-        <p className="hero-status">
-          <span className="dot dot--live" aria-hidden="true" />
-          Available for senior backend and AI roles
-        </p>
+    <section className="hero" id="home">
+      <div className="hero-top">
+        <div className="hero-bar">
+          <p className="hero-status">
+            <span className="dot dot--live" aria-hidden="true" />
+            Available for senior backend and AI roles
+          </p>
+          <p className="hero-where">{profile.location}, {time} IST</p>
+        </div>
 
         <h1 className="hero-name">{profile.name}</h1>
-        <p className="hero-lead">Backend and AI engineer. {profile.tagline}</p>
 
-        <div className="hero-cta">
-          <a className="btn btn--primary" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
-            <FileText size={16} aria-hidden="true" />
-            Resume
-          </a>
-          <a className="btn" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
-            <CalendarDays size={16} aria-hidden="true" />
-            Book a call
-          </a>
-          <span className="hero-cta__sep" aria-hidden="true" />
-          <div className="hero-cta__icons">
-            <a className="icon-btn" href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <Linkedin size={16} aria-hidden="true" />
-            </a>
-            <a className="icon-btn" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <Github size={16} aria-hidden="true" />
-            </a>
-            <a className="icon-btn" href={`mailto:${profile.email}`} aria-label="Email">
-              <Mail size={16} aria-hidden="true" />
-            </a>
+        <div className="hero-row">
+          <p className="hero-lead">Backend and AI engineer. {profile.tagline}</p>
+          <div className="hero-actions">
+            <div className="hero-cta">
+              <a className="btn btn--primary" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">Resume</a>
+              <a className="btn" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">Book a call</a>
+            </div>
+            <p className="hero-links">
+              <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href={`mailto:${profile.email}`}>Email</a>
+            </p>
           </div>
-        </div>
-
-        <div className="hero-stack">
-          <p className="hero-stack__label">Core stack</p>
-          <ul className="chips">
-            {coreStack.map((s) => <li key={s} className="chip">{s}</li>)}
-          </ul>
-        </div>
-
-        <div className="hero-facts">
-          <span><MapPin size={14} aria-hidden="true" />{profile.location}</span>
-          <span><Clock size={14} aria-hidden="true" />{time} IST</span>
-          <span><Hourglass size={14} aria-hidden="true" />60-day notice</span>
-          <span><Plane size={14} aria-hidden="true" />{relocating}</span>
-          {remote && <span><Globe size={14} aria-hidden="true" />{remote}</span>}
         </div>
       </div>
 
-      <div className="cell hero-now">
-        <p className="cell__label">
-          Now
-          <span className="dot dot--live" aria-hidden="true" />
-        </p>
-        <div className="role">
-          <div>
-            <h2 className="role__title">{current.role}, AI platform</h2>
-            <p className="role__sub">{current.company}, via {current.employer}</p>
-          </div>
-          <CompanyLogo logo={{ domain: current.logos[0].domain, company: current.company }} />
-        </div>
-        <p className="role__text">{current.intro}</p>
-        <Stats items={nowStats} />
-      </div>
-
-      <div className="cell hero-scale">
-        <p className="cell__label">Largest system I&apos;ve owned</p>
-        <div className="role">
-          <div>
-            <h2 className="role__title">Wallet and payments</h2>
-            <p className="role__sub">{gridlogic.company}, real-money gaming</p>
-          </div>
-          <CompanyLogo logo={{ domain: gridlogic.logos[0].domain, company: gridlogic.company }} />
-        </div>
-        <Stats items={scaleStats} />
-      </div>
-
-      <div className="cell hero-journey">
+      <div className="hero-journey">
         <p className="cell__label">
           How I got here
           <Link to="/about" className="more">
@@ -136,6 +88,37 @@ export default function Hero() {
         </p>
         <Journey />
       </div>
+
+      <div className="hero-proof">
+        <div className="cell hero-now">
+          <p className="cell__label">Now</p>
+          <h2 className="role__title">{current.role}, AI platform</h2>
+          <p className="role__sub">{current.company}, via {current.employer}</p>
+          <Stats items={nowStats} />
+        </div>
+
+        <div className="cell hero-scale">
+          <p className="cell__label">Largest system I&apos;ve owned</p>
+          <h2 className="role__title">Wallet and payments</h2>
+          <p className="role__sub">{gridlogic.company}, real-money gaming</p>
+          <Stats items={scaleStats} />
+        </div>
+      </div>
+
+      <dl className="hero-meta">
+        <div>
+          <dt>Core stack</dt>
+          <dd>{coreStack.join(', ')}</dd>
+        </div>
+        <div>
+          <dt>Notice</dt>
+          <dd>60 days</dd>
+        </div>
+        <div>
+          <dt>Relocating to</dt>
+          <dd>{relocation.replace(/^Relocating to /, '')}</dd>
+        </div>
+      </dl>
     </section>
   );
 }

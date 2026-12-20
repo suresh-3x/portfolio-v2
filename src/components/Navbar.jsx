@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLenis } from 'lenis/react';
-import { Command, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { profile } from '../data/profile';
 import { useRouter } from '../router';
 import ThemeSwitch from './ThemeSwitch';
@@ -69,8 +69,6 @@ export default function Navbar() {
     navigate(href);
   };
 
-  const openPalette = () => window.dispatchEvent(new Event('open-command-palette'));
-
   const isActive = (item) =>
     (item.href === '/projects' && pathname.startsWith('/projects')) ||
     (item.href === '/notes' && pathname.startsWith('/notes')) ||
@@ -99,20 +97,9 @@ export default function Navbar() {
         </nav>
 
         <div className="site-nav__actions">
-          <a className="site-nav__status" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
-            <span className="dot dot--live" aria-hidden="true" />
-            Available
-            <span className="site-nav__status-cta">Book a call</span>
+          <a className="site-nav__cta" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
+            Book a call
           </a>
-          <button
-            type="button"
-            className="icon-btn site-nav__cmdk"
-            onClick={openPalette}
-            aria-label="Open command palette"
-          >
-            <Command size={13} aria-hidden="true" />
-            <span>K</span>
-          </button>
           <ThemeSwitch />
           <button
             type="button"
