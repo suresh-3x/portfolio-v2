@@ -2,7 +2,17 @@ import React from 'react';
 import { useRouter, Link } from '../router';
 import PagerFooter from '../components/PagerFooter';
 import { projects } from '../data/projects';
-import { Github, ExternalLink, ArrowLeft, ArrowRight, Cpu, Maximize2, Layers } from 'lucide-react';
+import { profile } from '../data/profile';
+import { systemFor } from '../data/systems';
+import Flow from '../components/Flow';
+import { ArrowLeft, Maximize2 } from 'lucide-react';
+import Breadcrumbs from '../components/Breadcrumbs';
+
+// tech_details keys are snake_case in the data: show them as plain labels.
+const specLabel = (key) => {
+  const text = key.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 export default function ProjectDetailPage() {
   const { route } = useRouter();
@@ -14,13 +24,11 @@ export default function ProjectDetailPage() {
 
   if (!project) {
     return (
-      <div className="page-container" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-        <h1>Project Not Found</h1>
-        <p style={{ margin: '1rem 0 2rem', opacity: 0.8 }}>
-          The requested system or case study could not be located.
-        </p>
+      <div className="page-container notfound">
+        <h1>Project not found</h1>
+        <p className="notfound__sub">That case study moved or never existed.</p>
         <Link to="/projects" className="btn-action btn-action--primary">
-          <ArrowLeft size={14} /> Back to All Projects
+          <ArrowLeft size={14} aria-hidden="true" /> Back to all projects
         </Link>
       </div>
     );
@@ -32,30 +40,17 @@ export default function ProjectDetailPage() {
   const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null;
 
   const imageSrc = project.image || '/images/projects/default.svg';
+  const system = systemFor(`/projects/${project.slug}`);
 
   return (
     <div className="page-container">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <Link to="/projects">Projects</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <span aria-current="page">{project.title}</span>
-      </nav>
+      <Breadcrumbs trail={[{ label: 'Projects', to: '/projects' }]} current={project.title} />
 
       <header className="page-header">
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
-          <span className="t-card__badge mono" style={{ fontSize: '0.75rem', padding: '2px 8px' }}>
-            {project.category}
-          </span>
-          <span className="mono" style={{ fontSize: '0.8rem', opacity: 0.7 }}>
-            Year: {project.year}
-          </span>
-          {project.tech_details?.host && (
-            <span className="t-card__badge mono t-card__badge--amber" style={{ fontSize: '0.75rem', padding: '2px 8px' }}>
-              Host: {project.tech_details.host}
-            </span>
-          )}
+        <div className="page-header__meta">
+          <span className="chip">{project.category}</span>
+          <span className="mono">{project.year}</span>
+          {project.tech_details?.host && <span className="chip">Runs on {project.tech_details.host}</span>}
         </div>
 
         <h1>{project.title}</h1>
@@ -64,7 +59,7 @@ export default function ProjectDetailPage() {
 
       {/* Metrics Row */}
       {project.key_metrics && project.key_metrics.length > 0 && (
-        <div className="project-metrics-grid" role="region" aria-label="Key Project Metrics">
+        <div className="project-metrics-grid" role="region" aria-label="Key project metrics">
           {project.key_metrics.map((m) => (
             <div className="metric-card" key={m.label}>
               <div className="metric-card__value">{m.value}</div>
@@ -78,46 +73,24 @@ export default function ProjectDetailPage() {
       {/* Main Grid: Architecture Deep Dive + Sidebar */}
       <div className="project-detail-grid">
         <div className="detail-main">
-          {/* Visual Architecture & Production Interface Snapshot */}
           {project.image && (
-            <figure className="project-preview-window">
-              <div className="preview-window__bar">
-                <div className="preview-window__dots">
-                  <span className="dot dot--red" />
-                  <span className="dot dot--amber" />
-                  <span className="dot dot--green" />
-                </div>
-                <div className="preview-window__title mono">
-                  {project.slug}.production - snapshot
-                </div>
-                <button
-                  type="button"
-                  className="preview-window__expand mono"
-                  onClick={() => setLightboxImg({ src: imageSrc, caption: project.image_caption || `${project.title} production snapshot` })}
-                  title="Expand preview image"
-                  aria-label="Expand preview image"
-                >
-                  <Maximize2 size={13} />
-                </button>
-              </div>
-
-              <div
-                className="preview-window__canvas"
+            <figure className="shot">
+              <button
+                type="button"
+                className="shot__canvas"
                 onClick={() => setLightboxImg({ src: imageSrc, caption: project.image_caption || `${project.title} production snapshot` })}
-                style={{ cursor: 'zoom-in' }}
+                aria-label="Open the screenshot full size"
               >
                 <img
                   src={imageSrc}
-                  alt={`${project.title} - Architecture overview and production interface snapshot`}
+                  alt={`${project.title} screenshot`}
                   loading="eager"
                   decoding="async"
                   onError={(e) => { e.target.src = '/images/projects/default.svg'; }}
                 />
-              </div>
-
+              </button>
               {project.image_caption && (
-                <figcaption className="preview-window__caption mono">
-                  <Cpu size={14} style={{ flexShrink: 0 }} />
+                <figcaption className="shot__caption">
                   <span>{project.image_caption}</span>
                 </figcaption>
               )}
@@ -127,14 +100,14 @@ export default function ProjectDetailPage() {
           {/* Problem & Solution */}
           {project.problem && (
             <section className="detail-section">
-              <h2>The Challenge &amp; Problem</h2>
+              <h2>The problem</h2>
               <p>{project.problem}</p>
             </section>
           )}
 
           {project.solution && (
             <section className="detail-section">
-              <h2>Engineered Solution</h2>
+              <h2>The solution</h2>
               <p>{project.solution}</p>
             </section>
           )}
@@ -142,7 +115,13 @@ export default function ProjectDetailPage() {
           {/* Architecture Summary */}
           {project.architecture_summary && (
             <section className="detail-section">
-              <h2>System Architecture &amp; Data Flow</h2>
+              <h2>Architecture and data flow</h2>
+              {system && (
+                <div className="sys__viz sys__viz--page">
+                  <Flow steps={system.flow} label={`${project.title}: how a job moves through it`} />
+                  <p className="sys__caption">{system.caption}</p>
+                </div>
+              )}
               <p>{project.architecture_summary}</p>
             </section>
           )}
@@ -150,7 +129,7 @@ export default function ProjectDetailPage() {
           {/* Long Description */}
           {project.long_description && (
             <section className="detail-section">
-              <h2>Technical Implementation Details</h2>
+              <h2>Implementation details</h2>
               <p>{project.long_description}</p>
             </section>
           )}
@@ -158,13 +137,7 @@ export default function ProjectDetailPage() {
           {/* Interactive Screen Gallery (for Multi-Screen apps) */}
           {project.gallery && project.gallery.length > 0 && (
             <section className="detail-section project-gallery-section">
-              <h2>
-                <Layers size={18} />
-                Application Screens &amp; User Flow
-              </h2>
-              <p style={{ marginBottom: '1.25rem' }}>
-                High-fidelity interface captures illustrating client workflows, state handling, and component hierarchy.
-              </p>
+              <h2>Screens</h2>
 
               {/* Active Featured Screen */}
               {(() => {
@@ -175,23 +148,21 @@ export default function ProjectDetailPage() {
                 return (
                   <div className="gallery-featured-card">
                     <div className="gallery-featured-header">
-                      <span className="mono" style={{ fontSize: '0.85rem' }}>
-                        Screen {activeGalleryIdx + 1} of {project.gallery.length}: <strong>{activeLabel}</strong>
+                      <span>
+                        {activeGalleryIdx + 1} of {project.gallery.length}: <strong>{activeLabel}</strong>
                       </span>
                       <button
                         type="button"
-                        className="btn-action mono"
-                        style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                        className="shot__expand"
                         onClick={() => setLightboxImg({ src: activeSrc, caption: activeLabel })}
                       >
-                        <Maximize2 size={12} /> Full Size
+                        <Maximize2 size={13} aria-hidden="true" /> Full size
                       </button>
                     </div>
 
                     <div
                       className="gallery-featured-viewport"
                       onClick={() => setLightboxImg({ src: activeSrc, caption: activeLabel })}
-                      style={{ cursor: 'zoom-in' }}
                     >
                       <img
                         src={activeSrc}
@@ -225,7 +196,7 @@ export default function ProjectDetailPage() {
                         alt={`${project.title} thumbnail ${idx + 1}: ${label}`}
                         loading="lazy"
                       />
-                      <span className="gallery-thumb-label mono">{label}</span>
+                      <span className="gallery-thumb-label">{label}</span>
                     </button>
                   );
                 })}
@@ -236,7 +207,7 @@ export default function ProjectDetailPage() {
           {/* Key Highlights */}
           {project.highlights && project.highlights.length > 0 && (
             <section className="detail-section">
-              <h2>Key Engineering Highlights</h2>
+              <h2>Engineering highlights</h2>
               <ul className="highlights-list">
                 {project.highlights.map((h, idx) => (
                   <li key={idx}>{h}</li>
@@ -248,12 +219,12 @@ export default function ProjectDetailPage() {
           {/* Technical Specifications */}
           {project.tech_details && (
             <section className="detail-section">
-              <h2>Technical Specifications</h2>
+              <h2>Technical specifications</h2>
               <table className="tech-specs-table">
                 <tbody>
                   {Object.entries(project.tech_details).map(([key, val]) => (
                     <tr key={key}>
-                      <th>{key.replace(/_/g, ' ').toUpperCase()}</th>
+                      <th scope="row">{specLabel(key)}</th>
                       <td>{String(val)}</td>
                     </tr>
                   ))}
@@ -267,7 +238,7 @@ export default function ProjectDetailPage() {
         <aside className="detail-sidebar">
           {/* Action Links */}
           <div className="sidebar-box">
-            <h3>Project Links</h3>
+            <h3>Links</h3>
             <div className="action-links">
               {project.links?.github && (
                 <a
@@ -277,7 +248,7 @@ export default function ProjectDetailPage() {
                   className="btn-action btn-action--primary"
                   aria-label={`View GitHub repository for ${project.title}`}
                 >
-                  <Github size={16} /> View GitHub Repository
+                  View on GitHub
                 </a>
               )}
               {project.links?.demo && (
@@ -288,7 +259,7 @@ export default function ProjectDetailPage() {
                   className="btn-action"
                   aria-label={`Launch live demo for ${project.title}`}
                 >
-                  <ExternalLink size={16} /> Launch Live Demo
+                  Open the live demo
                 </a>
               )}
               {project.links?.external && (
@@ -299,57 +270,37 @@ export default function ProjectDetailPage() {
                   className="btn-action"
                   aria-label={`Visit external website for ${project.title}`}
                 >
-                  <ExternalLink size={16} /> External Link
+                  Visit the site
                 </a>
               )}
               {!project.links?.github && !project.links?.demo && !project.links?.external && (
-                <div style={{ fontSize: '0.85rem', opacity: 0.7, padding: '0.5rem 0' }}>
-                  Proprietary / Private production infrastructure. Code samples available upon inquiry.
-                </div>
+                <p className="action-links__empty">
+                  Private production system. Code samples available on request.
+                </p>
               )}
             </div>
           </div>
 
           {/* Technology Tags */}
           <div className="sidebar-box">
-            <h3>Technologies Used</h3>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              {project.tags.map((t) => (
-                <span
-                  key={t}
-                  className="mono"
-                  style={{
-                    fontSize: '0.78rem',
-                    padding: '3px 8px',
-                    borderRadius: '4px',
-                    background: 'var(--t-wash-2)',
-                    border: '1px solid var(--t-hairline)'
-                  }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
+            <h3>Technologies</h3>
+            <ul className="chips">
+              {project.tags.map((t) => <li key={t} className="chip">{t}</li>)}
+            </ul>
           </div>
 
           {/* Quick Contact Box */}
           <div className="sidebar-box">
-            <h3>Architecture Inquiries</h3>
-            <p style={{ fontSize: '0.85rem', opacity: 0.8, marginBottom: '1rem', lineHeight: 1.5 }}>
-              Interested in discussing this system architecture, scalability constraints, or production deployment?
-            </p>
-            <a
-              href="mailto:suresh.37x@gmail.com"
-              className="btn-action"
-              style={{ width: '100%', boxSizing: 'border-box' }}
-            >
-              Email me about it &rarr;
+            <h3>Talk about this system</h3>
+            <p>Happy to go through the architecture, the limits it hit and how it runs in production.</p>
+            <a href={`mailto:${profile.email}`} className="btn-action">
+              Email me about it
             </a>
           </div>
         </aside>
       </div>
 
-      <PagerFooter prev={prevProject} next={nextProject} base="/projects" allLabel="all projects" />
+      <PagerFooter prev={prevProject} next={nextProject} base="/projects" allLabel="All projects" />
 
       {/* Lightbox Modal */}
       {lightboxImg && (
@@ -362,10 +313,10 @@ export default function ProjectDetailPage() {
         >
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <div className="lightbox-header">
-              <span className="mono">{lightboxImg.caption}</span>
+              <span>{lightboxImg.caption}</span>
               <button
                 type="button"
-                className="lightbox-close mono"
+                className="lightbox-close"
                 onClick={() => setLightboxImg(null)}
                 aria-label="Close preview"
               >

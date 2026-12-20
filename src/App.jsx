@@ -1,10 +1,9 @@
 import React from 'react';
 import { useLenis } from 'lenis/react';
 import Layout from './components/Layout';
-import ScrollProgress from './components/ScrollProgress';
 import CommandPalette from './components/CommandPalette';
 import ResumeStructuredData from './components/seo/ResumeStructuredData';
-import TerminalView from './views/terminal/TerminalView';
+import HomeView from './views/home/HomeView';
 import { useRouter } from './router';
 import SeoHead from './components/seo/SeoHead';
 import { sectionTop, scrollToSection } from './utils/scrollToSection';
@@ -89,7 +88,7 @@ const HashScrollHandler = () => {
 
     if (hashTarget(initialHash) !== null) {
       restore(() => hashTarget(initialHash) ?? 0);
-      // Images and grid snapping keep moving the target after the first frames; correct once loaded.
+      // Lazy images keep moving the target after the first frames; correct once loaded.
       const settle = () => {
         if (!cancelled) scrollToSection(lenisRef.current, document.getElementById(initialHash.slice(1)), 3, 0.25);
       };
@@ -160,7 +159,7 @@ function App() {
             <HashScrollHandler />
             <ResumeStructuredData />
             <div className="view-fade">
-              <TerminalView />
+              <HomeView />
             </div>
           </>
         );
@@ -170,7 +169,6 @@ function App() {
   return (
     <Layout>
       <SeoHead />
-      <ScrollProgress />
       <CommandPalette />
       {renderContent()}
     </Layout>

@@ -1,10 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { projects, projectCategories } from '../data/projects';
 import { Link } from '../router/Router';
+import Breadcrumbs from '../components/Breadcrumbs';
 
 function badgeFor(p) {
   if (p.tech_details && p.tech_details.host === 'Raspberry Pi 4B') {
-    return { text: 'live · runs on Pi 4B', kind: 'ok' };
+    return { text: 'live on a Pi 4B', kind: 'ok' };
   }
   const hasLinks = p.links && Object.keys(p.links).length > 0;
   if (!hasLinks) return { text: 'private', kind: 'amber' };
@@ -37,11 +38,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="page-container">
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span className="breadcrumbs__sep">/</span>
-        <span aria-current="page">Projects</span>
-      </nav>
+      <Breadcrumbs current="Projects" />
 
       <header className="page-header">
         <h1>Things I've built and run.</h1>
@@ -66,7 +63,7 @@ export default function ProjectsPage() {
 
         {/* phones: one native dropdown instead of nine wrapping chips */}
         <select
-          className="filter-select search-input mono"
+          className="filter-select search-input"
           value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
           aria-label="Project category"
@@ -108,16 +105,16 @@ export default function ProjectsPage() {
                 />
               </div>
               <div className="pj-card__body">
-                <div className="pj-card__meta mono">
+                <div className="pj-card__meta">
                   <span>{p.category}</span>
                   <span className={`pj-card__badge${badge.kind === 'ok' ? ' is-ok' : ''}`}>{badge.text}</span>
                 </div>
                 <h2 className="pj-card__title">{p.title}</h2>
                 <p className="pj-card__desc">{p.description}</p>
-                <div className="pj-card__tags mono">
+                <div className="pj-card__tags">
                   {p.tags.slice(0, featured ? 6 : 4).map((t) => <span key={t}>{t}</span>)}
                 </div>
-                <span className="pj-card__cta mono">View case study &rarr;</span>
+                <span className="pj-card__cta">View case study</span>
               </div>
             </Link>
           );
@@ -125,9 +122,7 @@ export default function ProjectsPage() {
       </div>
 
       {filteredProjects.length === 0 && (
-        <div style={{ padding: '3rem 0', textAlign: 'center', opacity: 0.7 }}>
-          <p>No projects match your filter query. Try resetting categories or search terms.</p>
-        </div>
+        <p className="empty-state">No projects match. Try another category or a different search.</p>
       )}
     </div>
   );

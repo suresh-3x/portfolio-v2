@@ -101,9 +101,9 @@ test.describe('SEO and Meta Verification', () => {
   test('all project images have alt attributes', async ({ page }) => {
     for (const v of ['terminal', 'paper']) {
       await page.goto(`/?view=${v}`);
-      const images = await page.locator('img').all();
-      for (const img of images) {
-        const alt = await img.getAttribute('alt');
+      // Read every alt in one pass: logo images can swap to a monogram while we iterate.
+      const alts = await page.locator('img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('alt')));
+      for (const alt of alts) {
         expect(alt).toBeTruthy();
         expect(alt?.trim().length).toBeGreaterThan(0);
       }
@@ -166,8 +166,8 @@ test.describe('SEO and Meta Verification', () => {
     await expect(page.locator('h1')).toHaveText('Revamp Engine');
 
     // Verify detail sections exist
-    await expect(page.getByText('System Architecture & Data Flow').first()).toBeVisible();
-    await expect(page.getByText('The Challenge & Problem').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Architecture and data flow' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The problem' })).toBeVisible();
 
     // Verify all images on page have alt
     const images = await page.locator('img').all();
@@ -256,7 +256,7 @@ test.describe('SEO and Meta Verification', () => {
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical).toBe(`https://sureshbhandari.com/notes/${slug}`);
 
-      await expect(page.getByText('Key Architecture Takeaways').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Key takeaways' })).toBeVisible();
     }
   });
 
@@ -311,7 +311,7 @@ test.describe('SEO and Meta Verification', () => {
     expect(h1Count).toBe(1);
 
     // Verify gallery section is displayed
-    await expect(page.getByText('Application Screens & User Flow').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Screens', exact: true })).toBeVisible();
 
     // Verify thumbnail buttons are rendered
     const thumbButtons = await page.locator('.gallery-thumb-btn').all();
@@ -327,7 +327,7 @@ test.describe('SEO and Meta Verification', () => {
 
     // Click on thumbnail 2 and check active screen label update
     await thumbButtons[1].click();
-    await expect(page.getByText('Screen 2 of 7').first()).toBeVisible();
+    await expect(page.getByText('2 of 7').first()).toBeVisible();
   });
 
   test('mcwm-straddle-edge project renders interactive gallery and verified SEO', async ({ page }) => {
@@ -343,7 +343,7 @@ test.describe('SEO and Meta Verification', () => {
     await expect(page.locator('h1')).toHaveText(/StraddleEDGE/);
 
     // Verify gallery section is displayed
-    await expect(page.getByText('Application Screens & User Flow').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Screens', exact: true })).toBeVisible();
 
     // Verify 3 thumbnail buttons are rendered
     const thumbButtons = await page.locator('.gallery-thumb-btn').all();
@@ -359,9 +359,9 @@ test.describe('SEO and Meta Verification', () => {
 
     // Switch between gallery screens
     await thumbButtons[1].click();
-    await expect(page.getByText('Screen 2 of 3').first()).toBeVisible();
+    await expect(page.getByText('2 of 3').first()).toBeVisible();
     await thumbButtons[2].click();
-    await expect(page.getByText('Screen 3 of 3').first()).toBeVisible();
+    await expect(page.getByText('3 of 3').first()).toBeVisible();
   });
 
   test('apex-ohol-v8 project renders interactive gallery with loaded signals and paper trading', async ({ page }) => {
@@ -377,7 +377,7 @@ test.describe('SEO and Meta Verification', () => {
     await expect(page.locator('h1')).toHaveText(/APEX OHOL v8/);
 
     // Verify gallery section is displayed
-    await expect(page.getByText('Application Screens & User Flow').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Screens', exact: true })).toBeVisible();
 
     // Verify 3 thumbnail buttons are rendered
     const thumbButtons = await page.locator('.gallery-thumb-btn').all();
@@ -393,9 +393,9 @@ test.describe('SEO and Meta Verification', () => {
 
     // Switch between gallery screens
     await thumbButtons[1].click();
-    await expect(page.getByText('Screen 2 of 3').first()).toBeVisible();
+    await expect(page.getByText('2 of 3').first()).toBeVisible();
     await thumbButtons[2].click();
-    await expect(page.getByText('Screen 3 of 3').first()).toBeVisible();
+    await expect(page.getByText('3 of 3').first()).toBeVisible();
   });
 
   test('navbar includes projects menu item and navigates to /projects', async ({ page }) => {
@@ -408,7 +408,7 @@ test.describe('SEO and Meta Verification', () => {
     // Clicking projects menu item navigates to /projects
     await projectsLink.click();
     await expect(page).toHaveURL(/.*\/projects/);
-    await expect(page.locator('h1')).toHaveText(/Engineering Projects & Distributed Systems/);
+    await expect(page.locator('h1')).toHaveText(/Things I've built and run\./);
   });
 
   test('all 14 projects render detail pages with valid single h1 and screenshots', async ({ page }) => {
@@ -435,7 +435,7 @@ test.describe('SEO and Meta Verification', () => {
       expect(h1Count).toBe(1);
 
       // Verify screenshot preview window is present
-      const previewImg = page.locator('.preview-window__canvas img');
+      const previewImg = page.locator('.shot__canvas img');
       await expect(previewImg).toBeVisible();
       const alt = await previewImg.getAttribute('alt');
       expect(alt).toBeTruthy();
