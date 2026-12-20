@@ -86,11 +86,10 @@ export default function ProjectsPage() {
       <div className="pj-grid">
         {filteredProjects.map((p, i) => {
           const badge = badgeFor(p);
-          const featured = i === 0 && selectedCategory === 'All' && !searchQuery;
           return (
             <Link
               to={`/projects/${p.slug}`}
-              className={`pj-card${featured ? ' pj-card--featured' : ''}`}
+              className="pj-card"
               key={p.slug || p.title}
             >
               <div className="pj-card__img">
@@ -112,7 +111,7 @@ export default function ProjectsPage() {
                 <h2 className="pj-card__title">{p.title}</h2>
                 <p className="pj-card__desc">{p.description}</p>
                 <div className="pj-card__tags">
-                  {p.tags.slice(0, featured ? 6 : 4).map((t) => <span key={t}>{t}</span>)}
+                  {p.tags.slice(0, 4).map((t) => <span key={t}>{t}</span>)}
                 </div>
                 <span className="pj-card__cta">View case study</span>
               </div>

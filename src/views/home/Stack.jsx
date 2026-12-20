@@ -7,7 +7,7 @@ import SectionHead from '../../components/SectionHead';
 export default function Stack() {
   return (
     <section id="stack">
-      <SectionHead title="Tools I'd defend in an interview.">
+      <SectionHead title="Tools I'd defend in an interview." sub="Four areas. Everything here has run in production.">
         <Link to="/stack" className="more">
           Full stack <ArrowRight size={14} aria-hidden="true" />
         </Link>

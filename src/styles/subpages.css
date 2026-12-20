@@ -111,8 +111,10 @@
 
 /* ---------- Key figures: an open row between two hairlines ---------- */
 .project-metrics-grid {
+  /* one row of equal columns, however many figures there are */
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 1.5rem 2rem;
   margin: 0 0 clamp(2rem, 5vw, 3rem);
   padding: clamp(1.25rem, 2.5vw, 1.6rem) 0;
@@ -210,13 +212,6 @@
 
 /* Featured: screenshot left, story right, spanning the row.
    The story sets the height; the screenshot fills it. */
-.pj-card--featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-.pj-card--featured .pj-card__img { position: relative; aspect-ratio: auto; min-height: 24rem; border-bottom: 0; border-right: 1px solid var(--t-border); }
-.pj-card--featured .pj-card__img img { position: absolute; inset: 0; }
-.pj-card--featured .pj-card__body { justify-content: center; gap: 0.8rem; padding: clamp(1.4rem, 3vw, 2.25rem); }
-.pj-card--featured .pj-card__title { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.04em; }
-.pj-card--featured .pj-card__desc { -webkit-line-clamp: 4; font-size: 1rem; }
-.pj-card--featured .pj-card__tags { margin-top: 0.3rem; }
 
 /* ---------- Detail layout (case study, about) ---------- */
 .project-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
@@ -398,9 +393,6 @@
    ============================================================ */
 @media (max-width: 760px) {
   .pj-grid, .about-principles { grid-template-columns: minmax(0, 1fr); }
-  .pj-card--featured { grid-template-columns: minmax(0, 1fr); }
-  .pj-card--featured .pj-card__img { aspect-ratio: 16 / 9; min-height: 0; border-right: 0; border-bottom: 1px solid var(--t-border); }
-  .pj-card--featured .pj-card__title { font-size: 1.55rem; }
 
   /* one native dropdown instead of nine wrapping chips */
   .filter-categories { display: none; }
@@ -408,8 +400,12 @@
   .filter-bar { gap: 0.6rem; }
   .search-input-wrap { flex-basis: 100%; max-width: none; }
 
-  .project-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-metrics-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* key figures become equal rows: the number on the left, what it means on the right */
+  .project-metrics-grid { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0.35rem 0; }
+  .metric-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 1rem; align-items: baseline; padding: 0.85rem 0; }
+  .metric-card + .metric-card { border-top: 1px solid var(--t-hairline); }
+  .metric-card__value { grid-row: 1 / span 2; font-size: 1.35rem; }
+  .metric-card__label, .metric-card__note { grid-column: 2; margin-top: 0; }
 
   .breadcrumbs > span[aria-current] { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tech-specs-table th { width: 38%; }
