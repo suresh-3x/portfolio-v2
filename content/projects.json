@@ -1,9 +1,8 @@
 {
   "categories": [
     "AI",
-    "Trading",
     "Open source",
-    "Mobile"
+    "Trading"
   ],
   "projects": [
     {
@@ -114,6 +113,170 @@
       "seo_description": "Revamp Engine: an agent pipeline on durable queues, with SQLite as the source of truth, a circuit breaker on model calls and a human approval gate."
     },
     {
+      "slug": "tm-nlp-interface",
+      "title": "tm",
+      "category": "Open source",
+      "year": 2024,
+      "featured": true,
+      "description": "A natural-language interface for tmux. Type what you mean, get the tmux command. Offline, deterministic, no dependencies.",
+      "long_description": "tm turns plain English into tmux commands with regular expressions, a tokenizer, a synonym map and fuzzy matching. It parses in well under a millisecond and runs offline on the Python standard library alone. When an instruction could mean more than one thing, it asks instead of guessing. It works as a one-shot command or an interactive prompt, and a dry run shows the command without running it.",
+      "problem": "tmux is hard to do without on a remote machine, and its flags are hard to remember. Looking one up breaks the flow of work. Putting a language model in the loop adds a network call and the chance of an invented command, for a problem whose vocabulary is small and fixed.",
+      "solution": "I wrote a small deterministic parser: normalise the words, map synonyms, read numbers and targets, and fall back to fuzzy matching for near misses. 375 test cases pin each input to the exact tmux command it should produce.",
+      "architecture_summary": "parser.py turns English into an intent with no I/O. tmux.py discovers the live sessions and resolves fuzzy names. executor.py builds the command. cli.py handles dry runs, confirmation and the interactive prompt.",
+      "key_metrics": [
+        {
+          "label": "Tests",
+          "value": "375",
+          "note": "Each input pinned to an exact tmux command"
+        },
+        {
+          "label": "Parse time",
+          "value": "<1 ms",
+          "note": "Benchmark script in the repo"
+        },
+        {
+          "label": "Dependencies",
+          "value": "0",
+          "note": "Python standard library only"
+        }
+      ],
+      "highlights": [
+        "No dependencies: Python 3.12 or newer and nothing else.",
+        "Parses in well under a millisecond, with no network call.",
+        "Asks when an instruction is ambiguous instead of running a guess.",
+        "A dry run shows the command without running it.",
+        "Shell completions for bash, zsh and fish."
+      ],
+      "tech_details": [
+        {
+          "label": "Language",
+          "value": "Python 3.12+"
+        },
+        {
+          "label": "Interface",
+          "value": "One-shot command and interactive prompt"
+        },
+        {
+          "label": "Matching",
+          "value": "Synonym map, grammar, fuzzy matching with difflib"
+        },
+        {
+          "label": "Dependencies",
+          "value": "None, standard library only"
+        },
+        {
+          "label": "Tests",
+          "value": "375 cases"
+        },
+        {
+          "label": "Repository",
+          "value": "github.com/suresh-3x/tm"
+        }
+      ],
+      "tags": [
+        "Python",
+        "CLI",
+        "tmux",
+        "NLP",
+        "Open Source"
+      ],
+      "links": {
+        "github": "https://github.com/suresh-3x/tm",
+        "demo": "",
+        "external": ""
+      },
+      "image": "/images/projects/tm-cover.svg",
+      "image_caption": "A dry run, taken from the README.",
+      "gallery": [],
+      "seo_description": "tm: an offline, deterministic natural-language interface for tmux, written in Python with no dependencies and 375 tests."
+    },
+    {
+      "slug": "apex-ohol-v8",
+      "title": "APEX OHOL",
+      "category": "Trading",
+      "year": 2024,
+      "featured": true,
+      "description": "An intraday scanner for NSE futures and options. It looks for Open = High and Open = Low on the first one-minute candle, alerts on Telegram and paper trades the signal.",
+      "long_description": "APEX OHOL scans the NSE F&O list for contracts whose first one-minute candle, 09:15 to 09:16, opens at its high or its low. It turns matches into trade signals, tracks them through the session, sends alerts through a Telegram bot and runs a paper trading engine to simulate profit and loss. The backend is FastAPI on Uvicorn with SQLite in WAL mode. Market data comes from the Kotak Neo REST and WebSocket APIs. The front end is a small vanilla JavaScript app.",
+      "problem": "The pattern only exists in the first minute of trading, across a few hundred contracts. Nobody can check that many by hand in sixty seconds.",
+      "solution": "I wrote a scanner that reads the broker feed, filters for the two patterns, works out risk and reward for each match and sends the alert. A paper trading engine follows each signal, so the idea can be judged before any money is involved.",
+      "architecture_summary": "A FastAPI service reads the Kotak Neo REST and WebSocket APIs, keeps state in SQLite with WAL, sends alerts through the Telegram Bot API and runs the paper trading engine in the same process.",
+      "key_metrics": [
+        {
+          "label": "Signal window",
+          "value": "09:15 to 09:16",
+          "note": "The first one-minute candle"
+        },
+        {
+          "label": "Patterns",
+          "value": "Open = High, Open = Low",
+          "note": "Across NSE futures and options"
+        },
+        {
+          "label": "Trading mode",
+          "value": "Paper",
+          "note": "Simulated fills, stops and targets"
+        }
+      ],
+      "highlights": [
+        "Scans the NSE F&O list on the first one-minute candle.",
+        "Paper trading engine with simulated fills, stop-loss triggers and trailing targets.",
+        "Telegram alerts with entry, strike and stop levels."
+      ],
+      "tech_details": [
+        {
+          "label": "Frontend",
+          "value": "Vanilla JavaScript single-page app"
+        },
+        {
+          "label": "Backend",
+          "value": "Python 3, FastAPI, Uvicorn"
+        },
+        {
+          "label": "Database",
+          "value": "SQLite in WAL mode"
+        },
+        {
+          "label": "Broker",
+          "value": "Kotak Neo REST and WebSocket API"
+        },
+        {
+          "label": "Notifications",
+          "value": "Telegram Bot API"
+        }
+      ],
+      "tags": [
+        "Python",
+        "FastAPI",
+        "SQLite",
+        "Real-time",
+        "Trading",
+        "Telegram Bot"
+      ],
+      "links": {
+        "github": "",
+        "demo": "",
+        "external": ""
+      },
+      "image": "/images/projects/apex-ohol.png",
+      "image_caption": "The signals dashboard.",
+      "gallery": [
+        {
+          "src": "/images/projects/apex-ohol.png",
+          "label": "Live signals"
+        },
+        {
+          "src": "/images/projects/apex-ohol-paper.png",
+          "label": "Paper trading"
+        },
+        {
+          "src": "/images/projects/apex-ohol-history.png",
+          "label": "Scan history"
+        }
+      ],
+      "seo_description": "APEX OHOL: an intraday scanner for NSE futures and options with FastAPI, live broker feeds, Telegram alerts and paper trading."
+    },
+    {
       "slug": "mcwm-straddle-edge",
       "title": "StraddleEDGE",
       "category": "Trading",
@@ -203,316 +366,6 @@
         }
       ],
       "seo_description": "StraddleEDGE: client delivery and deployment for an NSE and BSE index options dashboard. Critical-path JavaScript cut from 12 bundles to 5."
-    },
-    {
-      "slug": "apex-ohol-v8",
-      "title": "APEX OHOL",
-      "category": "Trading",
-      "year": 2024,
-      "featured": true,
-      "description": "An intraday scanner for NSE futures and options. It looks for Open = High and Open = Low on the first one-minute candle, alerts on Telegram and paper trades the signal.",
-      "long_description": "APEX OHOL scans the NSE F&O list for contracts whose first one-minute candle, 09:15 to 09:16, opens at its high or its low. It turns matches into trade signals, tracks them through the session, sends alerts through a Telegram bot and runs a paper trading engine to simulate profit and loss. The backend is FastAPI on Uvicorn with SQLite in WAL mode. Market data comes from the Kotak Neo REST and WebSocket APIs. The front end is a small vanilla JavaScript app.",
-      "problem": "The pattern only exists in the first minute of trading, across a few hundred contracts. Nobody can check that many by hand in sixty seconds.",
-      "solution": "I wrote a scanner that reads the broker feed, filters for the two patterns, works out risk and reward for each match and sends the alert. A paper trading engine follows each signal, so the idea can be judged before any money is involved.",
-      "architecture_summary": "A FastAPI service reads the Kotak Neo REST and WebSocket APIs, keeps state in SQLite with WAL, sends alerts through the Telegram Bot API and runs the paper trading engine in the same process.",
-      "key_metrics": [
-        {
-          "label": "Signal window",
-          "value": "09:15 to 09:16",
-          "note": "The first one-minute candle"
-        },
-        {
-          "label": "Patterns",
-          "value": "Open = High, Open = Low",
-          "note": "Across NSE futures and options"
-        },
-        {
-          "label": "Trading mode",
-          "value": "Paper",
-          "note": "Simulated fills, stops and targets"
-        }
-      ],
-      "highlights": [
-        "Scans the NSE F&O list on the first one-minute candle.",
-        "Paper trading engine with simulated fills, stop-loss triggers and trailing targets.",
-        "Telegram alerts with entry, strike and stop levels."
-      ],
-      "tech_details": [
-        {
-          "label": "Frontend",
-          "value": "Vanilla JavaScript single-page app"
-        },
-        {
-          "label": "Backend",
-          "value": "Python 3, FastAPI, Uvicorn"
-        },
-        {
-          "label": "Database",
-          "value": "SQLite in WAL mode"
-        },
-        {
-          "label": "Broker",
-          "value": "Kotak Neo REST and WebSocket API"
-        },
-        {
-          "label": "Notifications",
-          "value": "Telegram Bot API"
-        }
-      ],
-      "tags": [
-        "Python",
-        "FastAPI",
-        "SQLite",
-        "Real-time",
-        "Trading",
-        "Telegram Bot"
-      ],
-      "links": {
-        "github": "",
-        "demo": "",
-        "external": ""
-      },
-      "image": "/images/projects/apex-ohol.png",
-      "image_caption": "The signals dashboard.",
-      "gallery": [
-        {
-          "src": "/images/projects/apex-ohol.png",
-          "label": "Live signals"
-        },
-        {
-          "src": "/images/projects/apex-ohol-paper.png",
-          "label": "Paper trading"
-        },
-        {
-          "src": "/images/projects/apex-ohol-history.png",
-          "label": "Scan history"
-        }
-      ],
-      "seo_description": "APEX OHOL: an intraday scanner for NSE futures and options with FastAPI, live broker feeds, Telegram alerts and paper trading."
-    },
-    {
-      "slug": "tm-nlp-interface",
-      "title": "tm",
-      "category": "Open source",
-      "year": 2024,
-      "featured": true,
-      "description": "A natural-language interface for tmux. Type what you mean, get the tmux command. Offline, deterministic, no dependencies.",
-      "long_description": "tm turns plain English into tmux commands with regular expressions, a tokenizer, a synonym map and fuzzy matching. It parses in well under a millisecond and runs offline on the Python standard library alone. When an instruction could mean more than one thing, it asks instead of guessing. It works as a one-shot command or an interactive prompt, and a dry run shows the command without running it.",
-      "problem": "tmux is hard to do without on a remote machine, and its flags are hard to remember. Looking one up breaks the flow of work. Putting a language model in the loop adds a network call and the chance of an invented command, for a problem whose vocabulary is small and fixed.",
-      "solution": "I wrote a small deterministic parser: normalise the words, map synonyms, read numbers and targets, and fall back to fuzzy matching for near misses. 375 test cases pin each input to the exact tmux command it should produce.",
-      "architecture_summary": "parser.py turns English into an intent with no I/O. tmux.py discovers the live sessions and resolves fuzzy names. executor.py builds the command. cli.py handles dry runs, confirmation and the interactive prompt.",
-      "key_metrics": [
-        {
-          "label": "Tests",
-          "value": "375",
-          "note": "Each input pinned to an exact tmux command"
-        },
-        {
-          "label": "Parse time",
-          "value": "<1 ms",
-          "note": "Benchmark script in the repo"
-        },
-        {
-          "label": "Dependencies",
-          "value": "0",
-          "note": "Python standard library only"
-        }
-      ],
-      "highlights": [
-        "No dependencies: Python 3.12 or newer and nothing else.",
-        "Parses in well under a millisecond, with no network call.",
-        "Asks when an instruction is ambiguous instead of running a guess.",
-        "A dry run shows the command without running it.",
-        "Shell completions for bash, zsh and fish."
-      ],
-      "tech_details": [
-        {
-          "label": "Language",
-          "value": "Python 3.12+"
-        },
-        {
-          "label": "Interface",
-          "value": "One-shot command and interactive prompt"
-        },
-        {
-          "label": "Matching",
-          "value": "Synonym map, grammar, fuzzy matching with difflib"
-        },
-        {
-          "label": "Dependencies",
-          "value": "None, standard library only"
-        },
-        {
-          "label": "Tests",
-          "value": "375 cases"
-        },
-        {
-          "label": "Repository",
-          "value": "github.com/suresh-3x/tm"
-        }
-      ],
-      "tags": [
-        "Python",
-        "CLI",
-        "tmux",
-        "NLP",
-        "Open Source"
-      ],
-      "links": {
-        "github": "https://github.com/suresh-3x/tm",
-        "demo": "",
-        "external": ""
-      },
-      "image": "/images/projects/tm-cover.svg",
-      "image_caption": "A dry run, taken from the README.",
-      "gallery": [],
-      "seo_description": "tm: an offline, deterministic natural-language interface for tmux, written in Python with no dependencies and 375 tests."
-    },
-    {
-      "slug": "smax-bookings-app",
-      "title": "Smax Bookings",
-      "category": "Mobile",
-      "year": 2024,
-      "featured": true,
-      "description": "A native iOS client for a Cal.com instance I host myself: bookings, event types, schedules and webhooks from the phone. Still in progress.",
-      "long_description": "Smax Bookings is a SwiftUI app that talks to a Cal.com instance running on my own Docker Compose stack, with PostgreSQL 16 and Redis 7. It covers bookings, event types, schedules, connected calendars, out of office, teams, webhooks and workflows, each with its own service and view model. The API key is kept in the Keychain. The Xcode project is generated with XcodeGen. Parity with the Cal.com web app is still in progress.",
-      "problem": "Managing bookings on a phone through the web app is slow. I wanted a native app for the Cal.com instance I host myself.",
-      "solution": "One typed API client, a service for each resource and MVVM screens on top, pointed at my own Cal.com backend.",
-      "architecture_summary": "SwiftUI with MVVM. A CalAPIClient built on URLSession, one service per resource behind a service container, and the API key in the Keychain. The backend is Cal.com on Docker Compose with PostgreSQL and Redis.",
-      "key_metrics": [
-        {
-          "label": "Platform",
-          "value": "iOS 17+",
-          "note": "SwiftUI, MVVM, XcodeGen"
-        },
-        {
-          "label": "Backend",
-          "value": "Self-hosted Cal.com",
-          "note": "Docker Compose, PostgreSQL 16, Redis 7"
-        },
-        {
-          "label": "Status",
-          "value": "In progress",
-          "note": "Working towards parity with the web app"
-        }
-      ],
-      "highlights": [
-        "One typed API client with a service for each resource: bookings, event types, schedules, calendars, teams, webhooks and workflows.",
-        "The API key is stored in the Keychain.",
-        "The Xcode project is generated with XcodeGen.",
-        "The Cal.com backend runs on my own Docker Compose stack."
-      ],
-      "tech_details": [
-        {
-          "label": "Platform",
-          "value": "iOS 17+, Swift and SwiftUI"
-        },
-        {
-          "label": "Project tool",
-          "value": "XcodeGen"
-        },
-        {
-          "label": "Architecture",
-          "value": "MVVM, one service per resource"
-        },
-        {
-          "label": "Backend",
-          "value": "Self-hosted Cal.com on Docker Compose"
-        },
-        {
-          "label": "Storage",
-          "value": "Keychain for the API key"
-        }
-      ],
-      "tags": [
-        "Swift",
-        "SwiftUI",
-        "iOS",
-        "Cal.com",
-        "Docker"
-      ],
-      "links": {
-        "github": "https://github.com/suresh-3x/smax-bookings-app",
-        "demo": "",
-        "external": ""
-      },
-      "image": "/images/projects/smax-bookings-cover.svg",
-      "image_caption": "How the app reaches the self-hosted backend.",
-      "gallery": [],
-      "seo_description": "Smax Bookings: a native SwiftUI iOS client for a self-hosted Cal.com, with bookings, event types, schedules and webhooks."
-    },
-    {
-      "slug": "nomad-mind",
-      "title": "Nomad Mind",
-      "category": "AI",
-      "year": 2025,
-      "featured": true,
-      "description": "A small RAG prototype that answers travel questions from YouTube vlogs. Everything runs locally.",
-      "long_description": "Nomad Mind downloads the audio of a travel vlog with yt-dlp, transcribes it with Whisper, cuts the transcript into chunks and stores them in ChromaDB. A question retrieves the five closest chunks, and a local Llama 3.1 model, run through Ollama, answers from them. A Streamlit page handles ingesting videos, asking questions and generating a three-day itinerary from the videos you select. It is a prototype of about 250 lines.",
-      "problem": "A language model asked for a travel plan answers from old, generic web text. Vlogs show what a place is like on the ground this year, but that knowledge is locked inside hours of video.",
-      "solution": "The pipeline is the shortest one that works: transcribe, chunk, embed, retrieve, answer. Nothing is tuned yet.",
-      "architecture_summary": "yt-dlp and Whisper for ingestion, ChromaDB for storage and retrieval, Llama 3.1 through Ollama for answers, Streamlit for the interface.",
-      "key_metrics": [
-        {
-          "label": "Size",
-          "value": "About 250 lines",
-          "note": "Four Python files"
-        },
-        {
-          "label": "Runs",
-          "value": "Fully local",
-          "note": "Whisper and Llama 3.1 through Ollama"
-        },
-        {
-          "label": "Retrieval",
-          "value": "Top 5 chunks",
-          "note": "500-character slices in ChromaDB"
-        }
-      ],
-      "highlights": [
-        "End to end on one machine. No cloud API is called.",
-        "Ingest a video, ask a question or generate a three-day itinerary from one Streamlit page.",
-        "Known limit: chunks are fixed 500-character slices and Whisper timestamps are not kept, so an answer cannot point to a moment in the video yet."
-      ],
-      "tech_details": [
-        {
-          "label": "Language",
-          "value": "Python 3"
-        },
-        {
-          "label": "Ingestion",
-          "value": "yt-dlp and Whisper"
-        },
-        {
-          "label": "Retrieval",
-          "value": "ChromaDB, top 5 chunks"
-        },
-        {
-          "label": "Model",
-          "value": "Llama 3.1 through Ollama"
-        },
-        {
-          "label": "Interface",
-          "value": "Streamlit"
-        }
-      ],
-      "tags": [
-        "Python",
-        "RAG",
-        "Whisper",
-        "ChromaDB",
-        "Ollama",
-        "Streamlit"
-      ],
-      "links": {
-        "github": "https://github.com/suresh-3x/nomad-mind",
-        "demo": "",
-        "external": ""
-      },
-      "image": "/images/projects/nomad-mind-cover.svg",
-      "image_caption": "The pipeline, start to finish.",
-      "gallery": [],
-      "seo_description": "Nomad Mind: a local RAG prototype that answers travel questions from YouTube vlogs with Whisper, ChromaDB and Llama 3.1."
     }
   ]
 }

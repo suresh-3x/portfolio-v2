@@ -1,6 +1,6 @@
 import { projects } from '../data/projects.js';
 import { notes } from '../data/notes.js';
-import { profile, atsKeywords } from '../data/profile.js';
+import { profile, atsKeywords, seo } from '../data/profile.js';
 import { experienceEntries } from '../data/experience.js';
 
 export function matchRoute(pathname) {
@@ -64,8 +64,7 @@ export function getPageMetadata(route) {
     case 'home':
       return {
         title: 'Suresh Bhandari | Backend & AI Engineer',
-        description:
-          'Backend and AI Engineer specializing in distributed systems, FastAPI, and agentic AI (Google ADK). Scaled platforms to 5M+ MAU and 10K req/sec peak.',
+        description: seo.description,
         canonical: `${baseUrl}/`,
         ogType: 'profile',
         ogImage,
@@ -74,17 +73,17 @@ export function getPageMetadata(route) {
 
     case 'projects':
       return {
-        title: 'Projects & Distributed Systems | Suresh Bhandari',
+        title: 'Projects | Suresh Bhandari',
         description:
-          'Production systems, agentic AI pipelines, open-source tools, and high-scale backends engineered by Suresh Bhandari.',
+          'Case studies by Suresh Bhandari: an agent pipeline built on durable queues, an open source CLI, and tools for options traders.',
         canonical: `${baseUrl}/projects`,
         ogType: 'website',
         ogImage,
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: 'Engineering Projects by Suresh Bhandari',
-          description: 'Production systems, agentic AI pipelines, and high-scale backends.',
+          name: 'Projects by Suresh Bhandari',
+          description: 'A short list of projects, each with a case study.',
           url: `${baseUrl}/projects`,
           mainEntity: {
             '@type': 'ItemList',
@@ -160,7 +159,7 @@ export function getPageMetadata(route) {
       return {
         title: 'Engineering Experience & Career History | Suresh Bhandari',
         description:
-          '5+ years scaling distributed systems: T-Systems (Deutsche Telekom), Gridlogic (5M+ MAU, 10K req/s), and Stride Ahead.',
+          'Backend and AI work since 2021: an agent platform at T-Systems, payments at Gridlogic (5M+ MAU, 10K req/s peaks), founding engineer at Stride Ahead.',
         canonical: `${baseUrl}/experience`,
         ogType: 'profile',
         ogImage,
@@ -186,7 +185,7 @@ export function getPageMetadata(route) {
       return {
         title: 'About Suresh Bhandari | Backend & AI Engineer',
         description:
-          'Backend and AI Engineer journey: from 13-year-old hacker to scaling 5M+ MAU distributed platforms and enterprise Google ADK agentic AI.',
+          'How Suresh Bhandari got from HTML at 13 to payments on a 5M+ MAU platform and agents on Google ADK at T-Systems.',
         canonical: `${baseUrl}/about`,
         ogType: 'profile',
         ogImage,
@@ -220,7 +219,7 @@ export function getPageMetadata(route) {
       return {
         title: 'Engineering Notes & Systems Architecture | Suresh Bhandari',
         description:
-          'Technical notes on distributed queues, idempotent wallet systems at 10K req/s, and enterprise RAG architecture on Google ADK.',
+          'Engineering notes on durable queues, an idempotent wallet, retrieval on Google ADK and keeping a dashboard fast at the market open.',
         canonical: `${baseUrl}/notes`,
         ogType: 'website',
         ogImage,

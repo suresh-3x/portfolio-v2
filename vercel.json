@@ -71,6 +71,16 @@
       "source": "/projects/vision-clothing",
       "destination": "/projects",
       "permanent": true
+    },
+    {
+      "source": "/projects/smax-bookings-app",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/nomad-mind",
+      "destination": "/projects",
+      "permanent": true
     }
   ],
   "rewrites": [

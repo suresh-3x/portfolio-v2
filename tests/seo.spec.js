@@ -9,7 +9,8 @@ const publicDir = path.resolve(__dirname, '../public');
 const distDir = path.resolve(__dirname, '../dist');
 // Slugs come from the content files, so these tests follow whatever is published.
 const readContent = (name) => JSON.parse(fs.readFileSync(path.resolve(__dirname, `../content/${name}.json`), 'utf8'));
-const projectSlugs = readContent('projects').projects.map((p) => p.slug);
+const projectList = readContent('projects').projects;
+const projectSlugs = projectList.map((p) => p.slug);
 const noteList = readContent('notes').notes;
 
 test.describe('SEO and Meta Verification', () => {
@@ -25,6 +26,28 @@ test.describe('SEO and Meta Verification', () => {
     expect(description?.length).toBeLessThanOrEqual(160);
     expect(description).toContain('Backend and AI');
     expect(description).toContain('FastAPI');
+  });
+
+  test('the hidden home page text is written from the content: descriptions, project list, no-script fallback', () => {
+    const html = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    const profile = readContent('profile');
+
+    // one description in all three places, and it is the one in the content
+    const descriptions = [...html.matchAll(/<meta\s+(?:name|property)="(?:description|og:description|twitter:description)"\s+content="([^"]*)"/g)].map((m) => m[1]);
+    expect(descriptions).toHaveLength(3);
+    for (const d of descriptions) expect(d).toBe(profile.seo.description);
+
+    // the structured data lists exactly the published projects
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    const list = graph.find((n) => n['@type'] === 'ItemList');
+    expect(list.itemListElement.map((e) => e.item.name)).toEqual(projectList.map((p) => p.title));
+    expect(graph.find((n) => n['@type'] === 'Person').description).toBe(profile.seo.description);
+
+    // the no-script fallback links every project and note, and nothing else is named as a project
+    const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+    for (const p of projectList) expect(fallback).toContain(`href="/projects/${p.slug}"`);
+    for (const n of noteList) expect(fallback).toContain(`href="/notes/${n.slug}"`);
+    expect(fallback.match(/href="\/projects\//g)).toHaveLength(projectList.length);
   });
 
   test('has canonical url and robots directive', async ({ page }) => {
@@ -132,7 +155,7 @@ test.describe('SEO and Meta Verification', () => {
   test('projects catalog page (/projects) has valid SEO and single h1', async ({ page }) => {
     await page.goto('/projects');
 
-    await expect(page).toHaveTitle(/Projects & Distributed Systems/);
+    await expect(page).toHaveTitle(/^Projects \| Suresh Bhandari/);
 
     const desc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(desc).toBeTruthy();
@@ -145,8 +168,10 @@ test.describe('SEO and Meta Verification', () => {
     expect(h1Count).toBe(1);
 
     // Verify project cards are listed
-    await expect(page.getByText('Revamp Engine').first()).toBeVisible();
-    await expect(page.getByText('Nomad Mind').first()).toBeVisible();
+    for (const p of projectList) {
+      await expect(page.locator('.pj-card__title', { hasText: p.title }).first()).toBeVisible();
+    }
+    await expect(page.locator('.pj-card')).toHaveCount(projectList.length);
   });
 
   test('project detail page (/projects/revamp-engine) has valid SEO, structured data, and single h1', async ({ page }) => {
@@ -182,17 +207,16 @@ test.describe('SEO and Meta Verification', () => {
     }
   });
 
-  test('project detail page (/projects/nomad-mind) renders properly with single h1', async ({ page }) => {
-    await page.goto('/projects/nomad-mind');
+  test('every project detail page renders with its own canonical and a single h1', async ({ page }) => {
+    for (const p of projectList) {
+      await page.goto(`/projects/${p.slug}`);
 
-    await expect(page).toHaveTitle(/Nomad Mind/);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+      expect(canonical).toBe(`https://sureshbhandari.com/projects/${p.slug}`);
 
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(canonical).toBe('https://sureshbhandari.com/projects/nomad-mind');
-
-    const h1Count = await page.locator('h1').count();
-    expect(h1Count).toBe(1);
-    await expect(page.locator('h1')).toHaveText('Nomad Mind');
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveText(p.title);
+    }
   });
 
   test('dedicated subpages (/experience, /about, /stack, /notes) have valid SEO and single h1', async ({ page }) => {
@@ -276,9 +300,7 @@ test.describe('SEO and Meta Verification', () => {
   test('prerendered static HTML files exist in dist', () => {
     const expectedPrerenderedFiles = [
       'projects/index.html',
-      'projects/revamp-engine/index.html',
-      'projects/nomad-mind/index.html',
-      'projects/mcwm-straddle-edge/index.html',
+      ...projectSlugs.map((slug) => `projects/${slug}/index.html`),
       'experience/index.html',
       'about/index.html',
       'stack/index.html',

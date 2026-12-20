@@ -172,15 +172,6 @@
   ],
   "more": [
     {
-      "slug": "mcwm-straddle-edge",
-      "title": "StraddleEDGE",
-      "kind": "Options analytics",
-      "year": 2026,
-      "text": "Critical-path JavaScript cut from 12 bundles to 5, so the dashboard paints while the market opens.",
-      "statValue": "12 → 5",
-      "statLabel": "critical-path bundles"
-    },
-    {
       "slug": "tm-nlp-interface",
       "title": "tm",
       "kind": "Open source CLI",
@@ -197,6 +188,15 @@
       "text": "Scans NSE futures and options in the first minute for Open = High and Open = Low, then alerts on Telegram.",
       "statValue": "1 min",
       "statLabel": "signal window, from 09:15"
+    },
+    {
+      "slug": "mcwm-straddle-edge",
+      "title": "StraddleEDGE",
+      "kind": "Options analytics",
+      "year": 2026,
+      "text": "Critical-path JavaScript cut from 12 bundles to 5, so the dashboard paints while the market opens.",
+      "statValue": "12 → 5",
+      "statLabel": "critical-path bundles"
     }
   ]
 }

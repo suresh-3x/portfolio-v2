@@ -17,6 +17,9 @@ function badgeFor(p) {
   return { text: String(p.year), kind: 'amber' };
 }
 
+// A filter and a search box only earn their place once the list is long.
+const SHOW_FILTERS = projects.length > 6;
+
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,6 +50,7 @@ export default function ProjectsPage() {
         <p className="page-header__sub">{pages.projects.sub}</p>
       </header>
 
+      {SHOW_FILTERS && (
       <div className="filter-bar">
         <div className="filter-categories" role="tablist" aria-label="Project Categories">
           {projectCategories.map((cat) => (
@@ -82,6 +86,7 @@ export default function ProjectsPage() {
           />
         </div>
       </div>
+      )}
 
       <div className="pj-grid">
         {filteredProjects.map((p, i) => {

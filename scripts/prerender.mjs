@@ -39,7 +39,7 @@ function generateFallbackHtml(route) {
         <div class="page-container" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; font-family: sans-serif;">
           <h1>${meta.title.split('|')[0].trim()}</h1>
           <p>${meta.description}</p>
-          <h2>Production Engineering Systems</h2>
+          <h2>Projects</h2>
           <ul>
             ${projects.map((p) => `
               <li>
