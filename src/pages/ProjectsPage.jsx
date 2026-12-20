@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { projects, projectCategories } from '../data/projects';
+import { lightSrc, fallbackTo } from '../utils/img';
 import { Link } from '../router/Router';
 import Breadcrumbs from '../components/Breadcrumbs';
 
@@ -94,13 +95,13 @@ export default function ProjectsPage() {
             >
               <div className="pj-card__img">
                 <img
-                  src={p.image || '/images/projects/default.svg'}
+                  src={lightSrc(p.image) || '/images/projects/default.svg'}
                   alt={`${p.title} screenshot`}
                   loading={i < 3 ? 'eager' : 'lazy'}
                   decoding="async"
                   // very wide shots would lose their sides under cover-crop; show them whole
                   onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth / im.naturalHeight > 2) im.classList.add('is-wide'); }}
-                  onError={(e) => { e.currentTarget.src = '/images/projects/default.svg'; }}
+                  onError={fallbackTo(p.image)}
                 />
               </div>
               <div className="pj-card__body">
