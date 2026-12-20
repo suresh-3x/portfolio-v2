@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-label="tm dry run: plain English turned into five tmux commands">
+  <rect width="1440" height="900" fill="#0f1213"/>
+  <text x="190" y="305" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592" xml:space="preserve">$ <tspan fill="#e6eae8">tm --dry-run </tspan><tspan fill="#4fe3c1">&quot;create monitoring session with four panes&quot;</tspan></text>
+  <text x="190" y="367" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592">tmux new-session -d -s monitoring</text>
+  <text x="190" y="429" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592">tmux split-window -t monitoring</text>
+  <text x="190" y="491" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592">tmux split-window -t monitoring</text>
+  <text x="190" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592">tmux split-window -t monitoring</text>
+  <text x="190" y="615" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="30" fill="#8b9592">tmux select-layout -t monitoring tiled</text>
+</svg>

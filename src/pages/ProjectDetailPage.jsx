@@ -84,7 +84,7 @@ export default function ProjectDetailPage() {
               >
                 <img
                   src={lightSrc(imageSrc)}
-                  alt={`${project.title} screenshot`}
+                  alt={`${project.title} ${/\.svg$/.test(imageSrc) ? 'diagram' : 'screenshot'}`}
                   loading="eager"
                   decoding="async"
                   onError={fallbackTo(imageSrc)}

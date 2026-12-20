@@ -224,3 +224,17 @@ for (const pathname of routesToPrerender) {
 }
 
 console.log(`Successfully generated static HTML pages for ${count} routes.`);
+
+// The sitemap is written from the same list of routes, so a project or note
+// added in the content files appears in it without anyone editing XML.
+const SITE = 'https://sureshbhandari.com';
+const today = new Date().toISOString().slice(0, 10);
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...['/', ...routesToPrerender].map((route) => `  <url><loc>${SITE}${route}</loc><lastmod>${today}</lastmod></url>`),
+  '</urlset>',
+  '',
+].join('\n');
+fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
+console.log(`Wrote sitemap.xml with ${routesToPrerender.length + 1} URLs.`);

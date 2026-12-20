@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const PAGES = ['/', '/about', '/projects', '/projects/revamp-engine', '/experience', '/stack', '/notes', '/notes/zero-fault-wallet'];
+const PAGES = ['/', '/about', '/projects', '/projects/revamp-engine', '/experience', '/stack', '/notes', '/notes/wallet-engine'];
 
 test('theme follows the OS setting until the visitor picks one', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -72,7 +72,7 @@ test('navbar links open the detailed pages from the homepage and from subpages',
     ['About', '/about', /About me\./],
     ['Experience', '/experience', /Five years of owning production\./],
     ['Stack', '/stack', /Tools I'd defend in an interview\./],
-    ['Notes', '/notes', /Notes from production\./],
+    ['Notes', '/notes', /Engineering notes\./],
   ];
   for (const [name, href, heading] of steps) {
     const link = nav.getByRole('link', { name, exact: true });
@@ -163,7 +163,7 @@ test('notes are listed newest first on the homepage and on the notes page', asyn
   await expect(page.locator('#notes .note-row')).toHaveCount(4);
   await page.goto('/notes');
   const rows = page.locator('.note-row');
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(5);
   const dates = await rows.locator('.note-row__meta').allInnerTexts();
   const stamps = dates.map((d) => Date.parse(`1 ${d.split(',')[0]}`));
   expect(stamps.every((t) => !Number.isNaN(t))).toBe(true);
@@ -327,11 +327,12 @@ for (const width of [390, 320]) test(`on a ${width}px phone, stacked cards keep 
   expect(spread(noteLefts)).toBeLessThanOrEqual(1);
 });
 
-test('the projects page is one even grid: no oversized first card', async ({ page }) => {
+test('the projects page is one even grid: an even number of equal cards', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/projects');
   const cards = await boxes(page, '.pj-card');
-  expect(cards.length).toBe(14);
+  expect(cards.length).toBeGreaterThan(0);
+  expect(cards.length % 2, 'an odd count leaves one card alone on the last row').toBe(0);
   expect(spread(cards.map((b) => b.w))).toBeLessThanOrEqual(1);
   expect(spread(cards.map((b) => b.h))).toBeLessThanOrEqual(1);
 });

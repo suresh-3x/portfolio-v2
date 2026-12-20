@@ -13,7 +13,7 @@
         },
         {
           "value": "10K req/s",
-          "label": "at peak"
+          "label": "platform peak"
         },
         {
           "value": "0",
@@ -46,7 +46,7 @@
       "links": [
         {
           "label": "Read the write-up",
-          "to": "/notes/zero-fault-wallet"
+          "to": "/notes/wallet-engine"
         }
       ]
     },
@@ -174,12 +174,11 @@
     {
       "slug": "mcwm-straddle-edge",
       "title": "StraddleEDGE",
-      "kind": "Trading terminal",
+      "kind": "Options analytics",
       "year": 2026,
-      "text": "Critical-path JavaScript cut from 12 bundles to 5, so live option chains render through the opening bell.",
-      "statValue": "<250 ms",
-      "statLabel": "option chain updates",
-      "note": "zero-blocking-trading-terminal"
+      "text": "Critical-path JavaScript cut from 12 bundles to 5, so the dashboard paints while the market opens.",
+      "statValue": "12 → 5",
+      "statLabel": "critical-path bundles"
     },
     {
       "slug": "tm-nlp-interface",
@@ -187,19 +186,17 @@
       "kind": "Open source CLI",
       "year": 2024,
       "text": "Plain English to tmux commands with a tokenizer and a synonym map. No LLM, no dependencies.",
-      "statValue": "7.6 µs",
-      "statLabel": "to parse a command",
-      "note": "sub-millisecond-deterministic-nlp"
+      "statValue": "375",
+      "statLabel": "tested commands"
     },
     {
-      "slug": "nomad-mind",
-      "title": "Nomad Mind",
-      "kind": "RAG over video",
-      "year": 2025,
-      "text": "Travel answers grounded in what vlog creators actually said, each one cited to a timestamp.",
-      "statValue": "100%",
-      "statLabel": "of answers cite a timestamp",
-      "note": "temporal-video-rag"
+      "slug": "apex-ohol-v8",
+      "title": "APEX OHOL",
+      "kind": "Options scanner",
+      "year": 2024,
+      "text": "Scans NSE futures and options in the first minute for Open = High and Open = Low, then alerts on Telegram.",
+      "statValue": "1 min",
+      "statLabel": "signal window, from 09:15"
     }
   ]
 }

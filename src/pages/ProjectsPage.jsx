@@ -11,7 +11,7 @@ function badgeFor(p) {
   }
   const hasLinks = p.links && Object.keys(p.links).length > 0;
   if (!hasLinks) return { text: 'private', kind: 'amber' };
-  if (p.category && p.category.startsWith('Open Source')) {
+  if (p.links.github) {
     return { text: 'open source', kind: 'ok' };
   }
   return { text: String(p.year), kind: 'amber' };
@@ -95,7 +95,7 @@ export default function ProjectsPage() {
               <div className="pj-card__img">
                 <img
                   src={lightSrc(p.image) || '/images/projects/default.svg'}
-                  alt={`${p.title} screenshot`}
+                  alt={`${p.title} ${/\.svg$/.test(p.image || '') ? 'diagram' : 'screenshot'}`}
                   loading={i < 3 ? 'eager' : 'lazy'}
                   decoding="async"
                   // very wide shots would lose their sides under cover-crop; show them whole

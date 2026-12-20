@@ -2,7 +2,13 @@
   "redirects": [
     {
       "source": "/resume",
-      "has": [{ "type": "query", "key": "download", "value": "1" }],
+      "has": [
+        {
+          "type": "query",
+          "key": "download",
+          "value": "1"
+        }
+      ],
       "destination": "https://gwl1cw03d070bspa.public.blob.vercel-storage.com/resume-sde-0.pdf?download=1",
       "permanent": false
     },
@@ -10,31 +16,107 @@
       "source": "/resume",
       "destination": "https://gwl1cw03d070bspa.public.blob.vercel-storage.com/resume-sde-0.pdf",
       "permanent": false
+    },
+    {
+      "source": "/notes/zero-fault-wallet",
+      "destination": "/notes/wallet-engine",
+      "permanent": true
+    },
+    {
+      "source": "/notes/zero-blocking-trading-terminal",
+      "destination": "/notes/options-dashboard-at-the-open",
+      "permanent": true
+    },
+    {
+      "source": "/notes/temporal-video-rag",
+      "destination": "/notes",
+      "permanent": true
+    },
+    {
+      "source": "/projects/calcom-contributions",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/self-hosted-calcom",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/taiga-stride-ahead",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/smax-ai-blog",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/turf-app",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/homeground-hotel-booking",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/bizassist-platform",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/vision-clothing",
+      "destination": "/projects",
+      "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     },
     {
       "source": "/(og-image.png|apple-touch-icon.png|favicon-light.svg|favicon-dark.svg|images/.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(sitemap.xml|robots.txt|site.webmanifest)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=43200" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=43200"
+        }
       ]
     }
   ]

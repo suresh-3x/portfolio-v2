@@ -27,6 +27,8 @@ Every word and number on the site lives in plain JSON files under `content/`. No
 
 Images uploaded through the editor go to `public/images`.
 
+The sitemap is written at build time from the projects and notes in the content files, so a new page appears in it without further work.
+
 ### Safety net
 
 `npm run build` starts with `node scripts/check-content.mjs`. It stops the build when an edit would break a page: an empty required field, a duplicate slug, a link to a page that does not exist, a missing image, an em or en dash, or a card that needs three numbers and has two. When it fails, Vercel keeps the last good version live and the build log says what to fix.

@@ -13,8 +13,7 @@
         "Python",
         "FastAPI",
         "Node.js",
-        "gRPC",
-        "REST APIs"
+        "gRPC"
       ]
     },
     {
@@ -22,7 +21,7 @@
       "icon": "database",
       "summary": "Stores and queues that keep state correct when things fail.",
       "highlights": [
-        "Zero data loss on payments",
+        "Append-only ledger for payments",
         "Event-driven consistency",
         "Durable queues"
       ],
@@ -43,8 +42,8 @@
       ],
       "skills": [
         "Google ADK",
-        "RAG Pipelines",
-        "Vector DBs"
+        "RAG",
+        "ChromaDB"
       ]
     },
     {

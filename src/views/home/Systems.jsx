@@ -72,9 +72,6 @@ export default function Systems() {
                   <Link to={`/projects/${c.slug}`} className="more">
                     Case study <ArrowRight size={14} aria-hidden="true" />
                   </Link>
-                  <Link to={`/notes/${c.note}`} className="more">
-                    Write-up <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
                 </div>
               </div>
             </article>

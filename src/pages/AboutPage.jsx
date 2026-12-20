@@ -45,7 +45,7 @@ export default function AboutPage() {
             </div>
             <div className="edu__facts">
               <span>{education.gpa}</span>
-              <span>{education.note}</span>
+              {education.note && <span>{education.note}</span>}
               <span>{education.location}</span>
             </div>
           </section>

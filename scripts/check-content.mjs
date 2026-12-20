@@ -89,7 +89,6 @@ for (const s of systems) {
 }
 for (const m of moreSystems) {
   need(paths.has(`/projects/${m.slug}`), `systems.json: smaller build "${m.title}" has no project with slug ${m.slug}`);
-  need(paths.has(`/notes/${m.note}`), `systems.json: smaller build "${m.title}" has no note with slug ${m.note}`);
 }
 
 // 4. Shapes the layout depends on.

@@ -16,7 +16,7 @@
   "bookingLabel": "cal.com/suresh-3x",
   "resumeUrl": "https://gwl1cw03d070bspa.public.blob.vercel-storage.com/resume-sde-0.pdf",
   "lastUpdated": "May 2026",
-  "summary": "I'm a computer nerd who learned to code at 13. Started with HTML/CSS on free hosting with cPanel, moved through WordPress and CMS platforms, then into Android rooting and custom ROMs. Spent years on Linux and Kali Linux, dual-booting, virtualization and open source software - building things on scrappy hardware and free infrastructure. That obsession with understanding systems edge-to-edge carried into my professional work: 5 years building and scaling distributed systems. I owned core backend services for a real money gaming platform at 5M+ MAU sustaining 10K req/sec peaks, and I've repeatedly run production end to end as the sole engineer across multiple products. Today I build agentic AI systems on Google ADK at T-Systems (Deutsche Telekom subsidiary), embedded as the dedicated backend hire collaborating daily with German data science, frontend, and DevOps teams. I care about the unglamorous parts that keep products alive: durable queues, idempotency, failure modes, and clean ownership. Core stack: Python, FastAPI, Node.js, RabbitMQ, Redis, gRPC, PostgreSQL, AWS.",
+  "summary": "I'm a computer nerd who learned to code at 13. Started with HTML/CSS on free hosting with cPanel, moved through WordPress and CMS platforms, then into Android rooting and custom ROMs. Spent years on Linux and Kali Linux, dual-booting, virtualization and open source software - building things on scrappy hardware and free infrastructure. That obsession with understanding systems edge-to-edge carried into my professional work: 5 years building and scaling distributed systems. I owned wallet and payments for a real money gaming platform with 5M+ MAU and 10K req/sec peaks, and I ran production end to end as the sole engineer at Stride Ahead. Today I build agentic AI systems on Google ADK at T-Systems (Deutsche Telekom subsidiary), embedded as the dedicated backend hire collaborating daily with German data science, frontend, and DevOps teams. I care about the unglamorous parts that keep products alive: durable queues, idempotency, failure modes, and clean ownership. Core stack: Python, FastAPI, Node.js, RabbitMQ, Redis, gRPC, PostgreSQL, AWS.",
   "coreStack": [
     "Python",
     "FastAPI",
@@ -54,8 +54,8 @@
   "impactMetrics": [
     {
       "value": "5M+",
-      "label": "MAU platform scaled",
-      "keyword": "System scalability"
+      "label": "MAU on the platform",
+      "keyword": "Wallet and payments"
     },
     {
       "value": "10+",
@@ -69,7 +69,7 @@
     },
     {
       "value": "10K",
-      "label": "Req/sec peak handled",
+      "label": "Req/sec platform peak",
       "keyword": "High-throughput systems"
     }
   ],
@@ -80,11 +80,11 @@
     "university": "YCMOU",
     "universityFull": "Yashwantrao Chavan Maharashtra Open University",
     "universityUrl": "https://ycmou.ac.in",
-    "note": "B.Sc. Computer Science equivalent",
+    "note": "",
     "location": "Mumbai, India"
   },
   "seo": {
     "title": "Suresh Bhandari | Backend & AI Engineer",
-    "description": "Backend and AI Engineer specializing in distributed systems, FastAPI, and agentic AI (Google ADK). Scaled platforms to 5M+ MAU and 10K req/sec peak."
+    "description": "Backend and AI Engineer specializing in distributed systems, FastAPI, and agentic AI (Google ADK). Owned payments on a 5M+ MAU platform peaking at 10K req/sec."
   }
 }

@@ -23,7 +23,7 @@
     },
     {
       "when": "2021",
-      "title": "Founding engineer. Took a platform from 0 to 50K monthly users.",
+      "title": "Founding engineer. Built a learning platform from zero to 15K+ monthly users.",
       "learned": [
         "Python",
         "Django",
@@ -34,7 +34,7 @@
     },
     {
       "when": "2023",
-      "title": "Payments for 5M+ monthly players, peaking at 10K req/s.",
+      "title": "Payments on a platform with 5M+ monthly players and 10K req/s peaks.",
       "learned": [
         "RabbitMQ",
         "PostgreSQL",

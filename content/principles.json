@@ -8,7 +8,7 @@
     {
       "title": "Idempotency first",
       "text": "Networks drop connections; clients retry. In payments and state machines, every critical mutation must be strictly idempotent to guarantee zero duplicate financial side-effects.",
-      "to": "/notes/zero-fault-wallet"
+      "to": "/notes/wallet-engine"
     },
     {
       "title": "Isolated failure domains",

@@ -33,7 +33,7 @@
         },
         {
           "value": "10K req/s",
-          "label": "at peak"
+          "label": "platform peak"
         },
         {
           "value": "0",
@@ -57,11 +57,11 @@
   },
   "stack": {
     "title": "Tools I'd defend in an interview.",
-    "sub": "Four areas. Everything here has run in production."
+    "sub": "Four areas, and the work behind each one."
   },
   "notes": {
-    "title": "Notes from production.",
-    "sub": "Write-ups on queues, payments and AI pipelines, mostly about what broke and why."
+    "title": "Engineering notes.",
+    "sub": "Write-ups on queues, payments, retrieval and performance, from client work and my own projects."
   },
   "contact": {
     "title": "Let's talk.",

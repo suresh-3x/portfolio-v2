@@ -15,7 +15,7 @@
       "endYear": null,
       "endMonth": null,
       "meta": "via Pixeldust · German team",
-      "intro": "Internal AI platform at Deutsche Telekom. Sole backend engineer on a distributed European team.",
+      "intro": "Internal AI platform at T-Systems, a Deutsche Telekom subsidiary. Sole backend engineer on a distributed European team.",
       "points": [
         {
           "metric": "40 min → <2 min",
@@ -61,7 +61,7 @@
         },
         {
           "metric": "10K req/s",
-          "text": "at peak, with 30K to 40K transactions a day during tournaments."
+          "text": "platform peak. The wallet handled 30K to 40K transactions a day during tournaments."
         },
         {
           "metric": "~30% fewer",
@@ -138,7 +138,7 @@
           "text": "of production after the CTO left, six months in. Built infra from scratch on AWS, Docker, Nginx and GitHub Actions."
         },
         {
-          "metric": "0 → 50K MAU",
+          "metric": "0 → 15K+ MAU",
           "text": "on a learning platform I moved from monolith to microservices."
         },
         {

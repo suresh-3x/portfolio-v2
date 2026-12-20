@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-label="Nomad Mind pipeline: yt-dlp, Whisper, ChromaDB, top 5 chunks, Llama 3.1">
+  <rect width="1440" height="900" fill="#0f1213"/>
+  <rect x="70" y="362" width="231" height="176" rx="16" fill="#14181a" stroke="#2b3134" stroke-width="2"/>
+  <text x="96" y="434" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="32" font-weight="500" fill="#e6eae8">yt-dlp</text>
+  <text x="96" y="484" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" fill="#8b9592">vlog audio</text>
+  <line x1="301" y1="450" x2="337" y2="450" stroke="#5f6966" stroke-width="2"/>
+  <rect x="337" y="362" width="231" height="176" rx="16" fill="#14181a" stroke="#2b3134" stroke-width="2"/>
+  <text x="363" y="434" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="32" font-weight="500" fill="#e6eae8">Whisper</text>
+  <text x="363" y="484" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" fill="#8b9592">transcript</text>
+  <line x1="568" y1="450" x2="604" y2="450" stroke="#5f6966" stroke-width="2"/>
+  <rect x="604" y="362" width="231" height="176" rx="16" fill="#14181a" stroke="#2b3134" stroke-width="2"/>
+  <text x="630" y="434" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="32" font-weight="500" fill="#e6eae8">ChromaDB</text>
+  <text x="630" y="484" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" fill="#8b9592">fixed chunks</text>
+  <line x1="836" y1="450" x2="872" y2="450" stroke="#5f6966" stroke-width="2"/>
+  <rect x="872" y="362" width="231" height="176" rx="16" fill="#14181a" stroke="#2b3134" stroke-width="2"/>
+  <text x="898" y="434" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="32" font-weight="500" fill="#e6eae8">Top 5</text>
+  <text x="898" y="484" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" fill="#8b9592">retrieved</text>
+  <line x1="1103" y1="450" x2="1139" y2="450" stroke="#5f6966" stroke-width="2"/>
+  <rect x="1139" y="362" width="231" height="176" rx="16" fill="#14181a" stroke="#2b3134" stroke-width="2"/>
+  <text x="1165" y="434" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="32" font-weight="500" fill="#e6eae8">Llama 3.1</text>
+  <text x="1165" y="484" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" fill="#8b9592">local answer</text>
+</svg>
