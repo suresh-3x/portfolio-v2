@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { projects, projectCategories } from '../data/projects';
 import { lightSrc, fallbackTo } from '../utils/img';
+import { projects, projectCategories } from '../data/projects';
 import { Link } from '../router/Router';
 import Breadcrumbs from '../components/Breadcrumbs';
 
