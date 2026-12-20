@@ -9,10 +9,12 @@ const current = experienceEntries.find((e) => !e.end);
 const gridlogic = experienceEntries.find((e) => e.id === 'gridlogic');
 const relocation = profile.relocation.replace(' · ', ', ');
 
-// Headline figures for the two proof cells. They mirror `points` in experience.js.
+// Headline figures for the two proof cells: three each, so the two cells match.
+// They mirror `points` in experience.js and the stats in systems.js.
 const nowStats = [
   ['10+', 'agents in production'],
-  ['40 min → <2 min', 'knowledge search'],
+  ['<2 min', 'to answer, was 40 min'],
+  ['<400 ms', 'to first token'],
 ];
 const scaleStats = [
   ['5M+', 'monthly players'],
@@ -105,20 +107,25 @@ export default function Hero() {
         </div>
       </div>
 
-      <dl className="hero-meta">
-        <div>
-          <dt>Core stack</dt>
-          <dd>{coreStack.join(', ')}</dd>
-        </div>
-        <div>
-          <dt>Notice</dt>
-          <dd>60 days</dd>
-        </div>
-        <div>
-          <dt>Relocating to</dt>
-          <dd>{relocation.replace(/^Relocating to /, '')}</dd>
-        </div>
-      </dl>
+      {/* two halves that sit under the two cells: stack on the left, availability on the right */}
+      <div className="hero-meta">
+        <dl>
+          <div>
+            <dt>Core stack</dt>
+            <dd>{coreStack.join(', ')}</dd>
+          </div>
+        </dl>
+        <dl>
+          <div>
+            <dt>Notice</dt>
+            <dd>60 days</dd>
+          </div>
+          <div>
+            <dt>Relocating to</dt>
+            <dd>{relocation.replace(/^Relocating to /, '')}</dd>
+          </div>
+        </dl>
+      </div>
     </section>
   );
 }

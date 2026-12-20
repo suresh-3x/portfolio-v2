@@ -172,3 +172,166 @@ test('notes are listed newest first on the homepage and on the notes page', asyn
   await expect(page).toHaveURL(/\/notes\/.+/);
   await expect(page.locator('h1')).toHaveCount(1);
 });
+
+// ---------- Evenness: flat background, equal cards, one set of column lines ----------
+
+test('the page background is flat: no gradient anywhere except the light on the story line', async ({ page }) => {
+  for (const path of ['/', '/about', '/projects', '/projects/revamp-engine', '/notes/queue-is-the-spine']) {
+    await page.goto(path);
+    const gradients = await page.evaluate(() => {
+      const found = [];
+      for (const el of document.querySelectorAll('body, body *')) {
+        for (const pseudo of [null, '::before', '::after']) {
+          const style = getComputedStyle(el, pseudo);
+          if (pseudo && style.content === 'none') continue;
+          if (style.backgroundImage.includes('gradient')) found.push(`${el.className || el.tagName}${pseudo || ''}`);
+        }
+      }
+      return found;
+    });
+    expect(gradients.filter((g) => g !== 'journey::before'), path).toEqual([]);
+  }
+});
+
+const boxes = (page, selector) =>
+  page.locator(selector).evaluateAll((els) => els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+  }));
+const spread = (values) => Math.max(...values) - Math.min(...values);
+
+test('cards that sit together are the same size and their numbers line up', async ({ page }) => {
+  for (const width of [1440, 1024, 820]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const selector of ['.hero-proof .cell', '.sys', '.sys-card', '.principle']) {
+      const set = await boxes(page, selector);
+      expect(set.length, `${selector} at ${width}`).toBeGreaterThan(1);
+      expect(spread(set.map((b) => b.w)), `${selector} widths at ${width}`).toBeLessThanOrEqual(1);
+      if (selector !== '.principle' || width >= 1024) {
+        expect(spread(set.map((b) => b.h)), `${selector} heights at ${width}`).toBeLessThanOrEqual(1);
+      }
+    }
+
+    // three numbers in every proof card and system card, in the same three columns
+    const cards = await page.locator('.hero-proof .cell, .sys').evaluateAll((els) => els.map((el) => {
+      const left = el.querySelector('.stats').getBoundingClientRect().left;
+      const values = [...el.querySelectorAll('.stat__value')];
+      return {
+        cols: values.map((v) => Math.round(v.getBoundingClientRect().left - left)),
+        top: values.map((v) => Math.round(v.getBoundingClientRect().top - el.getBoundingClientRect().top)),
+        clipped: values.some((v) => v.scrollWidth > v.clientWidth + 1),
+      };
+    }));
+    for (const group of [cards.slice(0, 2), cards.slice(2)]) {
+      for (const card of group) {
+        expect(card.cols.length, `numbers per card at ${width}`).toBe(3);
+        expect(card.clipped, `a number is cut off at ${width}`).toBe(false);
+        expect(spread(card.top), `numbers on one line at ${width}`).toBeLessThanOrEqual(1);
+        expect(card.cols, `number columns at ${width}`).toEqual(group[0].cols);
+        expect(card.top[0], `number row at ${width}`).toBe(group[0].top[0]);
+      }
+    }
+
+    // every pipeline stage is the same box, with a name and a note
+    const nodes = await boxes(page, '.sys .flow__node');
+    expect(spread(nodes.map((b) => b.h)), `pipeline box heights at ${width}`).toBeLessThanOrEqual(1);
+    const notes = await page.locator('.sys .flow__note').allInnerTexts();
+    expect(notes.length).toBe(nodes.length);
+    expect(notes.every((n) => n.trim().length > 0)).toBe(true);
+  }
+});
+
+test('columns share the same lines down the homepage', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.evaluate(() => {
+    const left = (sel) => Math.round(document.querySelector(sel).getBoundingClientRect().left);
+    const inner = (sel) => {
+      const el = document.querySelector(sel);
+      return Math.round(el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft));
+    };
+    return {
+      // where the right half starts
+      half: [
+        inner('.hero-proof .cell:nth-child(2)'),
+        inner('.hero-meta dl:nth-child(2)'),
+        left('.hero-actions'),
+        left('.sys__head .stats'),
+        left('.principle:nth-child(3)'),
+        left('.stack-card:nth-child(2)'),
+        left('.contact__links'),
+      ],
+      // where the second of four columns starts
+      quarter: [left('.principle:nth-child(2)'), left('.xp-role > :nth-child(2)')],
+      // everything ends on the same right edge
+      right: ['.hero-name', '.hero-proof', '.systems', '.principles', '.xp-list', '.stack-grid', '.note-rows', '.contact']
+        .map((sel) => Math.round(document.querySelector(sel).getBoundingClientRect().right)),
+    };
+  });
+  expect(spread(lines.half), `half line ${lines.half}`).toBeLessThanOrEqual(1);
+  expect(spread(lines.quarter), `quarter line ${lines.quarter}`).toBeLessThanOrEqual(1);
+  // the name is optically nudged, so it may overshoot the edge by a couple of pixels
+  expect(spread(lines.right), `right edge ${lines.right}`).toBeLessThanOrEqual(3);
+});
+
+test('section headings all have the same shape: title, one line under it, links on the title line', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const heads = await page.locator('.sec-head').evaluateAll((els) => els.map((el) => {
+    const title = el.querySelector('.sec-head__title').getBoundingClientRect();
+    const actions = el.querySelector('.sec-head__actions')?.getBoundingClientRect();
+    return {
+      sub: Boolean(el.querySelector('.sec-head__sub')?.textContent.trim()),
+      // the links' own line box is shorter than the title's, so compare its middle
+      onTitleLine: Boolean(actions) && (actions.top + actions.bottom) / 2 > title.top && (actions.top + actions.bottom) / 2 < title.bottom,
+    };
+  }));
+  expect(heads.length).toBe(5);
+  for (const head of heads) expect(head).toEqual({ sub: true, onTitleLine: true });
+});
+
+for (const width of [390, 320]) test(`on a ${width}px phone, stacked cards keep three equal number columns and equal pipeline rows`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const cards = await page.locator('.hero-proof .cell, .sys').evaluateAll((els) => els.map((el) => {
+    const values = [...el.querySelectorAll('.stat__value')];
+    const cells = [...el.querySelectorAll('.stats > div')].map((d) => d.getBoundingClientRect());
+    return {
+      width: Math.round(el.getBoundingClientRect().width),
+      colWidths: cells.map((c) => Math.round(c.width)),
+      tops: values.map((v) => Math.round(v.getBoundingClientRect().top)),
+      clipped: values.some((v) => v.scrollWidth > v.clientWidth + 1),
+    };
+  }));
+  expect(cards.length).toBe(5);
+  expect(spread(cards.map((c) => c.width))).toBeLessThanOrEqual(1);
+  for (const card of cards) {
+    expect(card.colWidths.length).toBe(3);
+    expect(spread(card.colWidths)).toBeLessThanOrEqual(1);
+    expect(spread(card.tops)).toBeLessThanOrEqual(1);
+    expect(card.clipped).toBe(false);
+  }
+  for (const selector of ['.hero-proof .cell', '.sys-card']) {
+    const set = await boxes(page, selector);
+    expect(spread(set.map((b) => b.h)), `${selector} heights`).toBeLessThanOrEqual(1);
+  }
+  const nodes = await boxes(page, '.sys .flow__node');
+  expect(spread(nodes.map((b) => b.w))).toBeLessThanOrEqual(1);
+  expect(spread(nodes.map((b) => b.h))).toBeLessThanOrEqual(1);
+  const noteLefts = await page.locator('.sys .flow__note').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+  expect(spread(noteLefts)).toBeLessThanOrEqual(1);
+});
+
+test('the projects page is one even grid: no oversized first card', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/projects');
+  const cards = await boxes(page, '.pj-card');
+  expect(cards.length).toBe(14);
+  expect(spread(cards.map((b) => b.w))).toBeLessThanOrEqual(1);
+  expect(spread(cards.map((b) => b.h))).toBeLessThanOrEqual(1);
+});

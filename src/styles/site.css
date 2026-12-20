@@ -27,6 +27,11 @@
   --gutter: clamp(1rem, 4vw, 2rem);
   --nav-h: 60px;
   --gap: 14px;
+  /* one padding for every card, and one channel between columns: a card gap plus
+     the padding on both sides of it. Open columns and card contents then start
+     on the same lines all the way down the page. */
+  --pad: clamp(1.15rem, 2.2vw, 1.6rem);
+  --channel: calc(var(--gap) + 2 * var(--pad));
   --r-lg: 20px;
   --r-md: 12px;
   --r-sm: 8px;
@@ -54,7 +59,6 @@ html {
   --t-accent-hover: #7cecd2;
   --t-on-accent: #04110d;
   --t-ok: #4fe3c1;
-  --t-glow-strength: 1;
   color-scheme: dark;
 }
 
@@ -80,7 +84,6 @@ html[data-theme="light"] {
   --t-accent-hover: #075c4a;
   --t-on-accent: #ffffff;
   --t-ok: #0a7860;
-  --t-glow-strength: 0.55;
   color-scheme: light;
 }
 
@@ -96,18 +99,7 @@ body {
 ::selection { background: var(--t-accent); color: var(--t-on-accent); }
 .mono { font-family: var(--font-mono); }
 
-/* One soft light behind the top of every page. */
-.layout::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 680px;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--t-glow-strength);
-  background: radial-gradient(52% 62% at 24% -10%, color-mix(in srgb, var(--t-accent) 14%, transparent), transparent 72%);
-}
-
+/* The page background is one flat colour. No glows, no gradients. */
 .main-content {
   position: relative;
   z-index: 1;
@@ -122,7 +114,7 @@ body {
 .cell {
   position: relative;
   min-width: 0;
-  padding: clamp(1.15rem, 2.2vw, 1.6rem);
+  padding: var(--pad);
   border: 1px solid var(--t-hairline);
   border-radius: var(--r-lg);
   background: var(--t-panel);
@@ -210,7 +202,9 @@ a.cell:hover { border-color: var(--t-border-3); }
 .more svg { transition: transform 0.18s ease; }
 .more:hover svg { transform: translateX(2px); }
 
-.stats { display: flex; flex-wrap: wrap; gap: 0.9rem 1.75rem; }
+/* Numbers always sit in three equal columns, so they line up inside a card and
+   from one card to the next. */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem 1.25rem; }
 .stat__value {
   display: block;
   font-size: 1.5rem;
@@ -221,7 +215,7 @@ a.cell:hover { border-color: var(--t-border-3); }
   color: var(--t-text);
   white-space: nowrap;
 }
-.stat__label { display: block; margin-top: 0.15rem; font-size: 0.8rem; color: var(--t-muted); }
+.stat__label { display: block; margin-top: 0.15rem; font-size: 0.8rem; line-height: 1.4; color: var(--t-muted); }
 
 /* ---------- Nav ---------- */
 .site-nav {
@@ -372,21 +366,22 @@ a.cell:hover { border-color: var(--t-border-3); }
 .home > section + section { margin-top: clamp(4rem, 9vw, 6.5rem); }
 
 .sec-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.55rem 2rem;
+  margin-bottom: 1.75rem;
 }
+.sec-head > div:first-child { display: contents; }
 .sec-head__title {
   font-size: clamp(1.6rem, 3.2vw, 2.2rem);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.1;
 }
-.sec-head__sub { max-width: 54ch; margin-top: 0.55rem; color: var(--t-muted); }
-.sec-head__actions { display: flex; align-items: center; gap: 1.25rem; }
+.sec-head__title { grid-area: 1 / 1; }
+.sec-head__actions { grid-area: 1 / 2; display: flex; align-items: baseline; gap: 1.25rem; }
+.sec-head__sub { grid-area: 2 / 1 / 3 / 3; color: var(--t-muted); }
 
 /* ---------- Hero ----------
    Open space, no card: the name runs the full width of the grid, then the
@@ -406,10 +401,11 @@ a.cell:hover { border-color: var(--t-border-3); }
   line-height: 0.92;
   white-space: nowrap;
 }
-.hero-row { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 1.5rem 3rem; align-items: end; margin-top: clamp(1.25rem, 3vw, 2rem); }
-.hero-lead { max-width: 36em; font-size: clamp(1.05rem, 1.6vw, 1.28rem); line-height: 1.45; color: var(--t-muted); }
+.hero-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem var(--channel); align-items: end; margin-top: clamp(1.25rem, 3vw, 2rem); }
+.hero-lead { font-size: clamp(1.05rem, 1.6vw, 1.28rem); line-height: 1.45; color: var(--t-muted); }
 .hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; }
 .hero-cta { display: flex; gap: 0.6rem; }
+.hero-cta .btn { min-width: 7.75rem; }
 .hero-links { display: flex; gap: 1.35rem; font-size: 0.875rem; color: var(--t-muted); }
 .hero-links a { transition: color 0.18s ease; }
 .hero-links a:hover { color: var(--t-text); }
@@ -418,16 +414,21 @@ a.cell:hover { border-color: var(--t-border-3); }
 .hero-journey .cell__label { margin-bottom: 1.15rem; }
 
 .hero-proof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-.hero-proof .cell { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 1.75rem); }
+.hero-proof .cell { display: flex; flex-direction: column; }
 .hero-proof .cell__label { justify-content: flex-start; }
-.hero-proof .cell .stats { margin-top: auto; padding-top: clamp(1.5rem, 3vw, 2.25rem); border-top: 0; gap: 1rem 2.5rem; }
-.hero-proof .stat__value { font-size: clamp(1.6rem, 2.7vw, 2.15rem); font-weight: 560; letter-spacing: -0.045em; }
+.hero-proof .cell .stats { margin-top: auto; padding-top: clamp(1.5rem, 3vw, 2.25rem); border-top: 0; }
+.hero-proof .stat__value { font-size: clamp(1.1rem, 2.7vw, 2.15rem); font-weight: 560; letter-spacing: -0.045em; }
 .role__title { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.25; }
 .role__sub { margin-top: 0.2rem; font-size: 0.85rem; color: var(--t-muted); }
 .cell .stats { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--t-hairline); }
+/* room for a two-line label under every number, so a long label never pushes
+   one card's numbers out of line with the next card's */
+.hero-proof .stat__label, .sys .stat__label { min-height: 2.8em; }
 
-.hero-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 2.5rem; margin-top: calc(var(--gap) + 0.35rem - clamp(2.25rem, 5vw, 3.25rem)); padding: 0 0.15rem; font-size: 0.8rem; }
-.hero-meta > div { display: flex; gap: 0.65rem; min-width: 0; }
+/* two halves under the two cells, on the same lines as the cells' contents */
+.hero-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem var(--gap); margin-top: calc(var(--gap) + 0.35rem - clamp(2.25rem, 5vw, 3.25rem)); font-size: 0.8rem; }
+.hero-meta dl { display: flex; justify-content: space-between; gap: 0.4rem 1.5rem; min-width: 0; padding: 0 var(--pad); }
+.hero-meta dl > div { display: flex; gap: 0.65rem; min-width: 0; }
 .hero-meta dt { flex: none; color: var(--t-faint); }
 .hero-meta dd { color: var(--t-muted); }
 
@@ -444,7 +445,7 @@ a.cell:hover { border-color: var(--t-border-3); }
   height: 1px;
   background: var(--t-border-2);
 }
-.journey__step:last-child::before { right: 0; background: linear-gradient(90deg, var(--t-border-2), transparent); }
+.journey__step:last-child::before { right: 0; }
 .journey__step::after {
   content: '';
   position: absolute;
@@ -509,34 +510,49 @@ a.cell:hover { border-color: var(--t-border-3); }
 .journey--stacked .journey__title { margin-top: 0.15rem; }
 .journey--stacked .journey__tools { margin-top: 0.3rem; }
 
-/* ---------- Systems ---------- */
+/* ---------- Systems ----------
+   Every card has the same three rows: text and numbers side by side, the
+   pipeline across the full width, then the failure note and the links. */
 .systems { display: grid; gap: var(--gap); }
-.sys {
+.sys-list { display: grid; gap: var(--gap); }
+.sys { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.15rem, 2.2vw, 1.5rem); }
+/* the numbers sit on the title's baseline, whatever the length of the summary */
+.sys__head {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(1.25rem, 3vw, 2.5rem);
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'meta .' 'title stats' 'summary stats';
+  column-gap: var(--channel);
+  align-items: baseline;
 }
+.sys__head .sys__meta { grid-area: meta; }
+.sys__head .sys__title { grid-area: title; }
+.sys__head .sys__summary { grid-area: summary; }
+.sys__head .stats { grid-area: stats; }
 .sys__meta { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; color: var(--t-muted); }
 .sys__meta b { font-weight: 500; color: var(--t-text-2); }
 .sys__title { margin-top: 0.6rem; font-size: clamp(1.3rem, 2.2vw, 1.55rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
-.sys__summary { max-width: 46ch; margin-top: 0.55rem; font-size: 0.95rem; color: var(--t-muted); }
-.sys .stats { margin-top: 1.2rem; padding-top: 0; border-top: 0; }
-.sys .stat__value { font-size: 1.3rem; }
-.sys__links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 1.25rem; }
+.sys__summary { margin-top: 0.55rem; font-size: 0.95rem; color: var(--t-muted); }
+.sys .stats { margin-top: 0; padding-top: 0; border-top: 0; }
+.sys .stat__value { font-size: clamp(1.1rem, 2.6vw, 1.3rem); }
+.sys .flow { align-self: end; }
+.sys__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem 2rem; }
+.sys__links { display: flex; flex: none; gap: 0.5rem 1.25rem; }
 .sys__viz { min-width: 0; }
-.sys__caption { margin-top: 0.9rem; font-size: 0.82rem; line-height: 1.5; color: var(--t-muted); }
+.sys__caption { font-size: 0.82rem; line-height: 1.5; color: var(--t-muted); }
+.sys__viz .sys__caption { margin-top: 0.9rem; }
 /* the same diagram reused inside a case study or a note */
 .sys__viz--page { margin: 0 0 1.5rem; }
 .note-article .sys__viz--page { margin-bottom: clamp(2rem, 4vw, 2.75rem); }
 .sys__viz--page .sys__caption { max-width: none; margin-bottom: 0; font-size: 0.82rem; line-height: 1.5; color: var(--t-muted); }
 
-/* Flow diagram: a row of stages joined by connectors, stacked on phones. */
-.flow { --join: 20px; display: flex; align-items: stretch; list-style: none; }
+/* Flow diagram: a row of equal boxes joined by connectors, stacked on phones.
+   One size for every diagram, whatever the number of stages. */
+.flow { --join: 14px; display: flex; align-items: stretch; list-style: none; }
 .flow__node {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
+  min-height: var(--node-h, auto);
   padding: 0.65rem 0.7rem;
   border: 1px solid var(--t-border-2);
   border-radius: 10px;
@@ -552,14 +568,12 @@ a.cell:hover { border-color: var(--t-border-3); }
   height: 1px;
   background: var(--t-border-3);
 }
-.flow__name { display: block; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--t-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* six or more stages: tighter boxes so every name still fits on one line */
-.flow--dense { --join: 12px; }
-.flow--dense .flow__node { padding: 0.6rem 0.5rem; }
-.flow--dense .flow__name { font-size: 0.74rem; }
-.flow--dense .flow__note { font-size: 0.68rem; }
+.flow__name { display: block; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 500; color: var(--t-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .flow__note { display: block; margin-top: 0.25rem; font-size: 0.72rem; line-height: 1.35; color: var(--t-muted); }
-.flow__node.is-gate { border-color: color-mix(in srgb, var(--t-accent) 45%, transparent); background: var(--t-accent-dim); }
+/* a stage that can stop the line: same box, name in the accent colour */
+.flow__node.is-gate .flow__name { color: var(--t-accent); }
+/* on the homepage the three pipelines share one box height */
+.sys-list .flow { --node-h: 5rem; }
 
 .sys-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
 .sys-card { display: flex; flex-direction: column; }
@@ -567,11 +581,12 @@ a.cell:hover { border-color: var(--t-border-3); }
 .sys-card__title { margin-top: 0.5rem; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.025em; }
 .sys-card__text { margin-top: 0.4rem; font-size: 0.9rem; color: var(--t-muted); }
 .sys-card .stats { margin-top: auto; padding-top: 1.25rem; border-top: 0; }
+.sys-card .stats > div { grid-column: 1 / -1; }
 .sys-card .stat__value { font-size: 1.3rem; }
 .sys-card__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1rem; }
 
 /* ---------- Principles ---------- */
-.principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2rem); }
+.principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem var(--channel); }
 .principle { display: flex; flex-direction: column; padding-top: 1.15rem; border-top: 1px solid var(--t-border-2); }
 .principle__title { font-size: 1.02rem; font-weight: 600; letter-spacing: -0.02em; }
 .principle__text { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.55; color: var(--t-muted); }
@@ -581,8 +596,9 @@ a.cell:hover { border-color: var(--t-border-3); }
 .xp-list { display: grid; }
 .xp-role {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 1.25rem clamp(1.25rem, 3vw, 2.5rem);
+  /* one of the page's four columns for the role, three for what happened there */
+  grid-template-columns: calc((100% - 3 * var(--channel)) / 4) minmax(0, 1fr);
+  gap: 1.25rem var(--channel);
   padding: clamp(1.5rem, 3vw, 2rem) 0;
   border-top: 1px solid var(--t-border);
 }
@@ -592,14 +608,14 @@ a.cell:hover { border-color: var(--t-border-3); }
 .xp-role__when { margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--t-faint); }
 .xp-role__meta { margin-top: 0.15rem; font-size: 0.82rem; color: var(--t-muted); }
 .xp-role__intro { font-size: 0.95rem; color: var(--t-text-2); }
-.xp-points { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.6rem 1.25rem; margin-top: 1rem; }
+.xp-points { display: grid; grid-template-columns: 9.75rem minmax(0, 1fr); gap: 0.6rem 1.25rem; margin-top: 1rem; }
 .xp-point { display: contents; }
 .xp-points dt { font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--t-text); }
 .xp-points dd { font-size: 0.92rem; color: var(--t-muted); }
 .xp-role .chips { margin-top: 1.1rem; }
 
 /* ---------- Stack ---------- */
-.stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 4vw, 3rem); }
+.stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--channel); }
 .stack-card { padding: 1.4rem 0 clamp(1.5rem, 3vw, 2rem); border-top: 1px solid var(--t-border); }
 .stack-card__title { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
 .stack-card__sum { margin-top: 0.4rem; font-size: 0.92rem; color: var(--t-muted); }
@@ -625,8 +641,8 @@ a.cell:hover { border-color: var(--t-border-3); }
 /* ---------- Contact ---------- */
 .contact {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1.5rem clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem var(--channel);
   align-items: center;
   padding-top: clamp(2.5rem, 6vw, 4rem);
   border-top: 1px solid var(--t-border);
@@ -654,9 +670,17 @@ a.cell:hover { border-color: var(--t-border-3); }
 /* ============================================================
    Tablet
    ============================================================ */
+@media (min-width: 720px) {
+  /* the three system cards are the same height */
+  .sys-list { grid-auto-rows: 1fr; }
+}
 @media (max-width: 1023px) {
-  .sys, .xp-role, .contact { grid-template-columns: minmax(0, 1fr); }
+  .xp-role, .contact { grid-template-columns: minmax(0, 1fr); }
   .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-meta { grid-template-columns: minmax(0, 1fr); }
+  .hero-meta dl { justify-content: flex-start; flex-direction: column; }
+  .hero-meta dl > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.65rem; }
+  .sys-list .flow { --node-h: 6rem; }
 }
 
 /* ============================================================
@@ -666,13 +690,24 @@ a.cell:hover { border-color: var(--t-border-3); }
   :root { --gap: 12px; --r-lg: 18px; }
   .main-content { padding-top: calc(var(--nav-h) + 0.75rem); padding-bottom: 3.5rem; }
 
+  .sec-head { grid-template-columns: minmax(0, 1fr); }
+  .sec-head__actions { grid-area: 3 / 1; margin-top: 0.35rem; }
+  .sec-head__sub { grid-area: 2 / 1; }
+
   .hero-row { grid-template-columns: minmax(0, 1fr); }
   .hero-actions { align-items: stretch; }
   .hero-cta .btn { flex: 1; }
   .hero-links { justify-content: space-between; padding: 0 0.25rem; }
   .hero-where { display: none; }
-  .hero-proof { grid-template-columns: minmax(0, 1fr); }
-  .hero-meta { flex-direction: column; }
+  /* stacked cards of one kind stay the same height */
+  .hero-proof { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+  .sys-more { grid-auto-rows: 1fr; }
+  .stats { column-gap: 0.75rem; }
+  /* numbers scale with the screen so three always fit side by side */
+  .hero-proof .stat__value, .sys .stat__value { font-size: min(1.35rem, 5.2vw); }
+  .sys__head { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'meta' 'title' 'summary' 'stats'; }
+  .sys__head .stats { margin-top: 1.25rem; }
+  .sys__foot { flex-direction: column; }
   .journey:not(.journey--stacked)::before { display: none; }
 
   /* journey turns into a vertical timeline */
@@ -683,8 +718,9 @@ a.cell:hover { border-color: var(--t-border-3); }
   .journey__step::after { top: 5px; }
 
   /* flow diagrams stack, connectors run downwards */
-  .flow { --join: 14px; flex-direction: column; }
-  .flow__node { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.1rem 0.75rem; }
+  .flow { --join: 12px; flex-direction: column; }
+  .sys-list .flow { --node-h: auto; }
+  .flow__node { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); align-items: baseline; gap: 0.1rem 0.75rem; }
   .flow__node + .flow__node { margin-left: 0; margin-top: var(--join); }
   .flow__node + .flow__node::before { top: calc(-1 * var(--join) - 1px); left: 1.25rem; width: 1px; height: var(--join); }
   .flow__note { margin-top: 0; }
@@ -696,8 +732,12 @@ a.cell:hover { border-color: var(--t-border-3); }
   .xp-points { display: block; }
   .xp-point { display: block; }
   .xp-point + .xp-point { margin-top: 0.75rem; }
-  .flow--dense .flow__node { padding: 0.65rem 0.7rem; }
-  .flow--dense .flow__name { font-size: 0.78rem; }
-  .flow--dense .flow__note { font-size: 0.72rem; }
   .contact__links a { grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+}
+
+/* Small phones: labels a touch smaller, and every pipeline row tall enough for a
+   two-line note, so the rows stay the same height. */
+@media (max-width: 380px) {
+  .stat__label { font-size: 0.74rem; }
+  .sys-list .flow { --node-h: 3.5rem; }
 }

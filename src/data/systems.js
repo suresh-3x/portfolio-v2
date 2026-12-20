@@ -32,7 +32,7 @@ export const systems = [
     summary:
       'Knowledge-graph RAG and a Google ADK orchestration layer. Answers that took 40 minutes of searching now arrive grounded, with sources.',
     stats: [
-      ['40 min → <2 min', 'to find an answer'],
+      ['<2 min', 'to answer, was 40 min'],
       ['<400 ms', 'to first token'],
       ['10+', 'agents in production'],
     ],
@@ -59,12 +59,12 @@ export const systems = [
       ['1', 'human approves every deploy'],
     ],
     flow: [
-      { name: 'q:scrape' },
-      { name: 'q:import' },
+      { name: 'q:scrape', note: 'finds builder sites' },
+      { name: 'q:import', note: 'property listings' },
       { name: 'q:ai', note: 'circuit breaker', gate: true },
       { name: 'build', note: 'Astro preview' },
       { name: 'approve', note: 'human sign-off', gate: true },
-      { name: 'q:deploy' },
+      { name: 'q:deploy', note: 'Vercel or Netlify' },
     ],
     caption: 'SQLite in WAL mode is the source of truth. Redis is a hot cache, rebuilt from it on boot.',
     links: [

@@ -18,5 +18,6 @@ export const principles = [
   {
     title: 'Unglamorous reliability',
     text: 'Sustainable systems are won in clean database indexing, predictable thread pools, observable tracing, and thorough failure testing under realistic load.',
+    to: '/experience',
   },
 ];

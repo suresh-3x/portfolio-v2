@@ -11,7 +11,7 @@ const roles = [...experienceEntries].sort((a, b) => b.year * 12 + b.month - (a.y
 export default function Experience() {
   return (
     <section id="experience">
-      <SectionHead title="Three companies, one habit: owning production.">
+      <SectionHead title="Three companies, one habit: owning production." sub="Newest first. Metric first, details after.">
         <a className="more" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
           Resume (PDF) <Download size={14} aria-hidden="true" />
         </a>
