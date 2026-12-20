@@ -1,0 +1,371 @@
+{
+  "categories": [
+    "AI",
+    "Open source",
+    "Trading"
+  ],
+  "projects": [
+    {
+      "slug": "revamp-engine",
+      "title": "Revamp Engine",
+      "category": "AI",
+      "year": 2026,
+      "featured": true,
+      "description": "An always-on agent pipeline that finds real estate builders, rebuilds their landing pages and holds every preview for a person to approve. The queue, not the model, is the spine.",
+      "long_description": "Revamp Engine runs as a set of queue workers on a Raspberry Pi 4B. SQLite in WAL mode is the source of truth. Redis holds the queues, job state and the circuit breaker, and is rebuilt from SQLite on boot. Each queue has its own worker: q:scrape, q:import and q:deploy keep draining whatever the model provider is doing, and q:ai waits only while the circuit breaker is open. A FastAPI control plane shows the funnel, the queues and the breaker, and keeps answering when Redis is down. A Node build service renders Astro templates and pushes previews to Vercel or Netlify. Nothing goes further than a preview until a person approves it.",
+      "problem": "Builder websites are often slow and dated, and rebuilding a landing page by hand takes days. The obvious automation, a script that calls a model in a loop, falls over the first time the provider throttles or times out, and takes its in-memory state with it.",
+      "solution": "I split the work into four queues, so model calls are one stage among several and not the thing everything waits on. Scraping, importing and deploying carry on during a model outage. Every state change is written to SQLite first, so a restart or a power cut loses nothing that was committed.",
+      "architecture_summary": "Four Redis queues (q:scrape, q:import, q:ai, q:deploy) with one worker each, backed by SQLite in WAL mode. A circuit breaker around model calls pauses q:ai alone. A FastAPI control plane and a Node build service sit beside the workers.",
+      "key_metrics": [
+        {
+          "label": "Queues",
+          "value": "4",
+          "note": "Only q:ai waits when the model is down"
+        },
+        {
+          "label": "Host",
+          "value": "Raspberry Pi 4B",
+          "note": "Always on, low power"
+        },
+        {
+          "label": "Deploys",
+          "value": "Human approved",
+          "note": "Nothing ships without a sign-off"
+        }
+      ],
+      "highlights": [
+        "SQLite holds every state change. Redis is a cache that is rebuilt from it on boot.",
+        "A circuit breaker around model calls pauses q:ai and leaves the other three queues running.",
+        "The control plane keeps serving its dashboard when Redis is unreachable.",
+        "Every revamp stops at a built preview and waits for a person to approve it.",
+        "The whole system runs on one Raspberry Pi 4B."
+      ],
+      "tech_details": [
+        {
+          "label": "Architecture",
+          "value": "Queue workers, SQLite as truth, Redis as cache"
+        },
+        {
+          "label": "Resilience",
+          "value": "Circuit breaker on model calls; the other queues keep draining"
+        },
+        {
+          "label": "Control plane",
+          "value": "FastAPI dashboard on port 8080"
+        },
+        {
+          "label": "Build service",
+          "value": "Node and Astro templates, previews on Vercel or Netlify"
+        },
+        {
+          "label": "Safety",
+          "value": "A person approves every deploy"
+        },
+        {
+          "label": "Host",
+          "value": "Raspberry Pi 4B"
+        },
+        {
+          "label": "Queues",
+          "value": "q:scrape, q:import, q:ai, q:deploy"
+        },
+        {
+          "label": "Storage",
+          "value": "SQLite in WAL mode"
+        }
+      ],
+      "tags": [
+        "Python",
+        "FastAPI",
+        "Redis",
+        "SQLite",
+        "Agentic AI",
+        "LLM",
+        "Astro",
+        "Node.js",
+        "Raspberry Pi"
+      ],
+      "links": {
+        "github": "",
+        "demo": "",
+        "external": ""
+      },
+      "image": "/images/projects/revamp-engine.png",
+      "image_caption": "The control plane: funnel, queue depths and circuit breaker state.",
+      "gallery": [
+        {
+          "src": "/images/projects/revamp-engine.png",
+          "label": "Control plane: funnel, totals, queues and breaker"
+        },
+        {
+          "src": "/images/projects/revamp-engine-leads.png",
+          "label": "Lead ingestion and builder registry"
+        },
+        {
+          "src": "/images/projects/revamp-engine-deployments.png",
+          "label": "Preview builds and deployment checks"
+        },
+        {
+          "src": "/images/projects/revamp-engine-approvals.png",
+          "label": "Approval gate"
+        }
+      ],
+      "seo_description": "Revamp Engine: an agent pipeline on durable queues, with SQLite as the source of truth, a circuit breaker on model calls and a human approval gate."
+    },
+    {
+      "slug": "tm-nlp-interface",
+      "title": "tm",
+      "category": "Open source",
+      "year": 2024,
+      "featured": true,
+      "description": "A natural-language interface for tmux. Type what you mean, get the tmux command. Offline, deterministic, no dependencies.",
+      "long_description": "tm turns plain English into tmux commands with regular expressions, a tokenizer, a synonym map and fuzzy matching. It parses in well under a millisecond and runs offline on the Python standard library alone. When an instruction could mean more than one thing, it asks instead of guessing. It works as a one-shot command or an interactive prompt, and a dry run shows the command without running it.",
+      "problem": "tmux is hard to do without on a remote machine, and its flags are hard to remember. Looking one up breaks the flow of work. Putting a language model in the loop adds a network call and the chance of an invented command, for a problem whose vocabulary is small and fixed.",
+      "solution": "I wrote a small deterministic parser: normalise the words, map synonyms, read numbers and targets, and fall back to fuzzy matching for near misses. 375 test cases pin each input to the exact tmux command it should produce.",
+      "architecture_summary": "parser.py turns English into an intent with no I/O. tmux.py discovers the live sessions and resolves fuzzy names. executor.py builds the command. cli.py handles dry runs, confirmation and the interactive prompt.",
+      "key_metrics": [
+        {
+          "label": "Tests",
+          "value": "375",
+          "note": "Each input pinned to an exact tmux command"
+        },
+        {
+          "label": "Parse time",
+          "value": "<1 ms",
+          "note": "Benchmark script in the repo"
+        },
+        {
+          "label": "Dependencies",
+          "value": "0",
+          "note": "Python standard library only"
+        }
+      ],
+      "highlights": [
+        "No dependencies: Python 3.12 or newer and nothing else.",
+        "Parses in well under a millisecond, with no network call.",
+        "Asks when an instruction is ambiguous instead of running a guess.",
+        "A dry run shows the command without running it.",
+        "Shell completions for bash, zsh and fish."
+      ],
+      "tech_details": [
+        {
+          "label": "Language",
+          "value": "Python 3.12+"
+        },
+        {
+          "label": "Interface",
+          "value": "One-shot command and interactive prompt"
+        },
+        {
+          "label": "Matching",
+          "value": "Synonym map, grammar, fuzzy matching with difflib"
+        },
+        {
+          "label": "Dependencies",
+          "value": "None, standard library only"
+        },
+        {
+          "label": "Tests",
+          "value": "375 cases"
+        },
+        {
+          "label": "Repository",
+          "value": "github.com/suresh-3x/tm"
+        }
+      ],
+      "tags": [
+        "Python",
+        "CLI",
+        "tmux",
+        "NLP",
+        "Open Source"
+      ],
+      "links": {
+        "github": "https://github.com/suresh-3x/tm",
+        "demo": "",
+        "external": ""
+      },
+      "image": "/images/projects/tm-cover.svg",
+      "image_caption": "A dry run, taken from the README.",
+      "gallery": [],
+      "seo_description": "tm: an offline, deterministic natural-language interface for tmux, written in Python with no dependencies and 375 tests."
+    },
+    {
+      "slug": "apex-ohol-v8",
+      "title": "APEX OHOL",
+      "category": "Trading",
+      "year": 2024,
+      "featured": true,
+      "description": "An intraday scanner for NSE futures and options. It looks for Open = High and Open = Low on the first one-minute candle, alerts on Telegram and paper trades the signal.",
+      "long_description": "APEX OHOL scans the NSE F&O list for contracts whose first one-minute candle, 09:15 to 09:16, opens at its high or its low. It turns matches into trade signals, tracks them through the session, sends alerts through a Telegram bot and runs a paper trading engine to simulate profit and loss. The backend is FastAPI on Uvicorn with SQLite in WAL mode. Market data comes from the Kotak Neo REST and WebSocket APIs. The front end is a small vanilla JavaScript app.",
+      "problem": "The pattern only exists in the first minute of trading, across a few hundred contracts. Nobody can check that many by hand in sixty seconds.",
+      "solution": "I wrote a scanner that reads the broker feed, filters for the two patterns, works out risk and reward for each match and sends the alert. A paper trading engine follows each signal, so the idea can be judged before any money is involved.",
+      "architecture_summary": "A FastAPI service reads the Kotak Neo REST and WebSocket APIs, keeps state in SQLite with WAL, sends alerts through the Telegram Bot API and runs the paper trading engine in the same process.",
+      "key_metrics": [
+        {
+          "label": "Signal window",
+          "value": "09:15 to 09:16",
+          "note": "The first one-minute candle"
+        },
+        {
+          "label": "Patterns",
+          "value": "Open = High, Open = Low",
+          "note": "Across NSE futures and options"
+        },
+        {
+          "label": "Trading mode",
+          "value": "Paper",
+          "note": "Simulated fills, stops and targets"
+        }
+      ],
+      "highlights": [
+        "Scans the NSE F&O list on the first one-minute candle.",
+        "Paper trading engine with simulated fills, stop-loss triggers and trailing targets.",
+        "Telegram alerts with entry, strike and stop levels."
+      ],
+      "tech_details": [
+        {
+          "label": "Frontend",
+          "value": "Vanilla JavaScript single-page app"
+        },
+        {
+          "label": "Backend",
+          "value": "Python 3, FastAPI, Uvicorn"
+        },
+        {
+          "label": "Database",
+          "value": "SQLite in WAL mode"
+        },
+        {
+          "label": "Broker",
+          "value": "Kotak Neo REST and WebSocket API"
+        },
+        {
+          "label": "Notifications",
+          "value": "Telegram Bot API"
+        }
+      ],
+      "tags": [
+        "Python",
+        "FastAPI",
+        "SQLite",
+        "Real-time",
+        "Trading",
+        "Telegram Bot"
+      ],
+      "links": {
+        "github": "",
+        "demo": "",
+        "external": ""
+      },
+      "image": "/images/projects/apex-ohol.png",
+      "image_caption": "The signals dashboard.",
+      "gallery": [
+        {
+          "src": "/images/projects/apex-ohol.png",
+          "label": "Live signals"
+        },
+        {
+          "src": "/images/projects/apex-ohol-paper.png",
+          "label": "Paper trading"
+        },
+        {
+          "src": "/images/projects/apex-ohol-history.png",
+          "label": "Scan history"
+        }
+      ],
+      "seo_description": "APEX OHOL: an intraday scanner for NSE futures and options with FastAPI, live broker feeds, Telegram alerts and paper trading."
+    },
+    {
+      "slug": "mcwm-straddle-edge",
+      "title": "StraddleEDGE",
+      "category": "Trading",
+      "year": 2026,
+      "featured": true,
+      "description": "Deployment and client delivery for an index options analytics dashboard covering NSE and BSE. My part was making it paint fast and stay usable through the market open.",
+      "long_description": "StraddleEDGE shows spot, ATM straddle premium, volatility risk premium and implied volatility regimes for NIFTY 50, BANKNIFTY, FINNIFTY, MIDCPNIFTY, SENSEX and BANKEX. I designed how the client is delivered and deployed. The critical path went from 12 JavaScript bundles to 5 by deferring the analytics until the browser is idle. A small inline script queues clicks that arrive before the app has loaded and replays them. Web fonts were dropped for a system stack. The app sits behind a reverse proxy with hashed assets and installs as a PWA.",
+      "problem": "At 09:15 every number on the screen changes at once. Heavy bundles and remote fonts delay first paint, early clicks are lost while scripts are still loading, and a deploy during market hours can leave an open tab pointing at files that no longer exist.",
+      "solution": "I separated the market skeleton from the analytics and loaded the analytics on idle time, with a deadline. I added an inline guard that catches a missing bundle and shows a recovery screen instead of a blank page, and a queue that holds up to 70 early clicks until the app is ready.",
+      "architecture_summary": "Critical-path scripts (scheduler, core, auth, boot) load first. Charts and the full option chain load through requestIdleCallback with a deadline. An inline guard handles failed bundles. Assets are hashed and served through an HTTPS reverse proxy.",
+      "key_metrics": [
+        {
+          "label": "Critical-path bundles",
+          "value": "12 to 5",
+          "note": "Analytics load when the browser is idle"
+        },
+        {
+          "label": "Early clicks",
+          "value": "Up to 70 queued",
+          "note": "Replayed once the app has loaded"
+        },
+        {
+          "label": "Web fonts",
+          "value": "None",
+          "note": "System stack with tabular numerals"
+        }
+      ],
+      "highlights": [
+        "Critical-path JavaScript cut from 12 bundles to 5 by loading analytics on idle time.",
+        "An inline guard catches a missing or outdated bundle and shows a recovery screen instead of a blank page.",
+        "A queue holds up to 70 early clicks and replays them when the app is ready.",
+        "System fonts with tabular numerals, so columns of numbers do not shift as they update.",
+        "Installable as a PWA on desktop and mobile."
+      ],
+      "tech_details": [
+        {
+          "label": "Role",
+          "value": "Deployment and client architecture"
+        },
+        {
+          "label": "Delivery",
+          "value": "Deferred bundles, loaded on idle time"
+        },
+        {
+          "label": "Deployment",
+          "value": "Reverse proxy, hashed assets, PWA"
+        },
+        {
+          "label": "Resilience",
+          "value": "Inline bundle-failure guard, early-click queue"
+        },
+        {
+          "label": "Market coverage",
+          "value": "NIFTY 50, BANKNIFTY, FINNIFTY, MIDCPNIFTY, SENSEX, BANKEX"
+        },
+        {
+          "label": "Live url",
+          "value": "https://mcwm-straddle.co.in/edge"
+        }
+      ],
+      "tags": [
+        "JavaScript",
+        "Performance",
+        "PWA",
+        "Nginx",
+        "Deployment"
+      ],
+      "links": {
+        "github": "",
+        "demo": "",
+        "external": "https://mcwm-straddle.co.in/edge"
+      },
+      "image": "/images/projects/mcwm-straddle-edge.png",
+      "image_caption": "The straddle view, with market regime gauges.",
+      "gallery": [
+        {
+          "src": "/images/projects/mcwm-straddle-edge.png",
+          "label": "Straddle view and market regime"
+        },
+        {
+          "src": "/images/projects/mcwm-straddle-edge-chain.png",
+          "label": "Option chain and Greeks"
+        },
+        {
+          "src": "/images/projects/mcwm-straddle-edge-vrp.png",
+          "label": "Volatility risk premium: implied against realised"
+        }
+      ],
+      "seo_description": "StraddleEDGE: client delivery and deployment for an NSE and BSE index options dashboard. Critical-path JavaScript cut from 12 bundles to 5."
+    }
+  ]
+}

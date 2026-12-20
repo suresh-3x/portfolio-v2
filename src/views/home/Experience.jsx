@@ -1,6 +1,7 @@
 import { ArrowRight, Download } from 'lucide-react';
 import { experienceEntries } from '../../data/experience';
 import { profile } from '../../data/profile';
+import { home } from '../../data/site';
 import { Link } from '../../router';
 import RoleCard from '../../components/RoleCard';
 import SectionHead from '../../components/SectionHead';
@@ -11,7 +12,7 @@ const roles = [...experienceEntries].sort((a, b) => b.year * 12 + b.month - (a.y
 export default function Experience() {
   return (
     <section id="experience">
-      <SectionHead title="Three companies, one habit: owning production." sub="Newest first. Metric first, details after.">
+      <SectionHead title={home.experience.title} sub={home.experience.sub}>
         <a className="more" href={profile.resumeUrl} target="_blank" rel="noopener noreferrer">
           Resume (PDF) <Download size={14} aria-hidden="true" />
         </a>

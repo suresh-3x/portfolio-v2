@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLenis } from 'lenis/react';
+import { scrollToSection, scrollToY } from '../utils/scrollToSection';
 import { matchRoute } from './routes';
 import { RouterContext, useRouter } from './RouterContext';
 
@@ -10,8 +10,6 @@ export function RouterProvider({ children }) {
     }
     return '/';
   });
-
-  const lenis = useLenis();
 
   const handlePopState = useCallback(() => {
     setCurrentUrl(window.location.pathname);
@@ -31,10 +29,7 @@ export function RouterProvider({ children }) {
       if (window.location.pathname === '/') {
         history[replace ? 'replaceState' : 'pushState'](null, '', targetHash);
         const el = document.querySelector(targetHash);
-        if (el) {
-          if (lenis) lenis.scrollTo(targetHash, { duration: 0.7 });
-          else el.scrollIntoView({ behavior: 'smooth' });
-        }
+        if (el) scrollToSection(el);
         return;
       }
       // If not on root, navigate to root with the hash
@@ -59,19 +54,12 @@ export function RouterProvider({ children }) {
     if (hashPart) {
       setTimeout(() => {
         const el = document.getElementById(hashPart);
-        if (el) {
-          if (lenis) lenis.scrollTo(el, { duration: 0.7 });
-          else el.scrollIntoView({ behavior: 'smooth' });
-        }
+        if (el) scrollToSection(el);
       }, 80);
     } else {
-      if (lenis) {
-        lenis.scrollTo(0, { immediate: true });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
+      scrollToY(0, { smooth: false });
     }
-  }, [lenis]);
+  }, []);
 
   const route = matchRoute(currentUrl);
 

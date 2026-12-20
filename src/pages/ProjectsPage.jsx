@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
+import { lightSrc, fallbackTo } from '../utils/img';
 import { projects, projectCategories } from '../data/projects';
+import { pages } from '../data/site';
 import { Link } from '../router/Router';
 import Breadcrumbs from '../components/Breadcrumbs';
 
@@ -9,11 +11,14 @@ function badgeFor(p) {
   }
   const hasLinks = p.links && Object.keys(p.links).length > 0;
   if (!hasLinks) return { text: 'private', kind: 'amber' };
-  if (p.category && p.category.startsWith('Open Source')) {
+  if (p.links.github) {
     return { text: 'open source', kind: 'ok' };
   }
   return { text: String(p.year), kind: 'amber' };
 }
+
+// A filter and a search box only earn their place once the list is long.
+const SHOW_FILTERS = projects.length > 6;
 
 export default function ProjectsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -41,12 +46,11 @@ export default function ProjectsPage() {
       <Breadcrumbs current="Projects" />
 
       <header className="page-header">
-        <h1>Things I've built and run.</h1>
-        <p className="page-header__sub">
-          Production systems, AI pipelines and open source work. Each one has a case study.
-        </p>
+        <h1>{pages.projects.title}</h1>
+        <p className="page-header__sub">{pages.projects.sub}</p>
       </header>
 
+      {SHOW_FILTERS && (
       <div className="filter-bar">
         <div className="filter-categories" role="tablist" aria-label="Project Categories">
           {projectCategories.map((cat) => (
@@ -82,6 +86,7 @@ export default function ProjectsPage() {
           />
         </div>
       </div>
+      )}
 
       <div className="pj-grid">
         {filteredProjects.map((p, i) => {
@@ -94,13 +99,13 @@ export default function ProjectsPage() {
             >
               <div className="pj-card__img">
                 <img
-                  src={p.image || '/images/projects/default.svg'}
-                  alt={`${p.title} screenshot`}
+                  src={lightSrc(p.image) || '/images/projects/default.svg'}
+                  alt={`${p.title} ${/\.svg$/.test(p.image || '') ? 'diagram' : 'screenshot'}`}
                   loading={i < 3 ? 'eager' : 'lazy'}
                   decoding="async"
                   // very wide shots would lose their sides under cover-crop; show them whole
                   onLoad={(e) => { const im = e.currentTarget; if (im.naturalWidth / im.naturalHeight > 2) im.classList.add('is-wide'); }}
-                  onError={(e) => { e.currentTarget.src = '/images/projects/default.svg'; }}
+                  onError={fallbackTo(p.image)}
                 />
               </div>
               <div className="pj-card__body">

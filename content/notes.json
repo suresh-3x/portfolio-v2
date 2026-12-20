@@ -1,0 +1,254 @@
+{
+  "notes": [
+    {
+      "slug": "options-dashboard-at-the-open",
+      "title": "Keeping an options dashboard responsive at the open",
+      "date": "2026-08",
+      "readingTime": "2 min read",
+      "abstract": "Five bundles on the critical path instead of twelve, a queue for clicks that arrive before the app does, no web fonts, and a guard for deploys that land in the middle of a session.",
+      "tags": [
+        "frontend-architecture",
+        "performance",
+        "resilience"
+      ],
+      "seo_description": "Client delivery for a live options dashboard: fewer critical bundles, queued early clicks, system fonts and a guard for failed chunks.",
+      "sections": [
+        {
+          "heading": "The first minute",
+          "paragraphs": [
+            "Indian index options open at 09:15. In that minute spot prices, straddle premiums and Greeks change at once across six indices, and the dashboard has to be on screen and usable while they do.",
+            "That is exactly when a web app is weakest. Large bundles hold the main thread, remote fonts shift the layout when they arrive, and a click made before the scripts have loaded goes nowhere."
+          ]
+        },
+        {
+          "heading": "Five bundles before first paint, not twelve",
+          "paragraphs": [
+            "On StraddleEDGE I separated the market skeleton from the analytics. Volatility charts and the full option chain are not needed to paint the first screen, so they load on idle time through requestIdleCallback, with a deadline so they are never starved.",
+            "That took the critical path from 12 JavaScript bundles to 5."
+          ]
+        },
+        {
+          "heading": "Clicks that arrive early",
+          "paragraphs": [
+            "A small inline script in the document head listens for clicks and key presses on the main controls. If the app is not ready, it queues them in order, up to 70.",
+            "When the app mounts it replays the queue. A click made in the first second still does what the person meant."
+          ]
+        },
+        {
+          "heading": "No web fonts",
+          "paragraphs": [
+            "An option chain is hundreds of numbers that keep changing. I replaced the web fonts with a system monospace stack and tabular numerals. There is no font request to wait for, and columns do not shift as digits change."
+          ]
+        },
+        {
+          "heading": "A deploy in the middle of a session",
+          "paragraphs": [
+            "After a deploy, a tab that has been open since the morning can ask for a bundle that no longer exists. An inline guard catches the failed load and shows a recovery screen instead of a blank page."
+          ]
+        }
+      ],
+      "takeaways": [
+        "Put only what the first screen needs on the critical path. Load the rest on idle time, with a deadline.",
+        "Capture early clicks inline and replay them once the app is ready.",
+        "Use system fonts with tabular numerals for screens of changing numbers.",
+        "Handle a failed chunk load on purpose. A long-lived tab will meet a deploy."
+      ]
+    },
+    {
+      "slug": "queue-is-the-spine",
+      "title": "The queue is the spine, not the model",
+      "date": "2026-05",
+      "readingTime": "2 min read",
+      "abstract": "How Revamp Engine is built so that a model outage stalls one queue and nothing else: SQLite as the source of truth, Redis as a cache that can be rebuilt, a circuit breaker on model calls and a person approving every deploy.",
+      "tags": [
+        "agentic-ai",
+        "distributed-systems",
+        "resilience"
+      ],
+      "seo_description": "Why the durable queue, not the LLM, should be the spine of an agent pipeline: lessons from building Revamp Engine.",
+      "sections": [
+        {
+          "heading": "The script that works in a demo",
+          "paragraphs": [
+            "Most agent pipelines start as one script: call a model, parse the JSON, scrape a page, call the model again, write to a database. On a laptop, for ten minutes, it looks finished.",
+            "Left running for days, it is not. Providers rate limit, return a 502 or go slow for an hour. If the state of the run lives in memory, one failed call takes all of it down."
+          ]
+        },
+        {
+          "heading": "Four queues, one allowed to stall",
+          "paragraphs": [
+            "In Revamp Engine the work is split across four Redis queues: q:scrape, q:import, q:ai and q:deploy. Each has its own worker.",
+            "When the model provider is down, only the q:ai worker waits. Builder sites are still scraped, listings are still imported and approved builds are still deployed. The system gets slower in one place, not everywhere."
+          ]
+        },
+        {
+          "heading": "SQLite is the truth, Redis is a cache",
+          "paragraphs": [
+            "Redis is a good place for queues and a poor place for the only copy of anything. Every state change is written to SQLite, in WAL mode, before it is acted on.",
+            "On boot the supervisor reads SQLite and rebuilds the queues in Redis. The system runs on a Raspberry Pi, so losing power is a real case, and it costs nothing that was already committed."
+          ]
+        },
+        {
+          "heading": "A breaker, then a person",
+          "paragraphs": [
+            "When model errors in a row pass a threshold, a circuit breaker opens. Jobs wait in q:ai while it is open, so the pipeline is not burning retries against a provider that is down.",
+            "Nothing the pipeline generates goes public by itself. Each build stops at a preview and waits for a person to approve it. Reliability is also about what a system refuses to do unattended."
+          ]
+        }
+      ],
+      "takeaways": [
+        "Give the model its own queue, so its failures stay its own.",
+        "Write state to disk first. Treat the in-memory broker as a cache you can rebuild.",
+        "Put a circuit breaker on model calls, so an outage does not turn into a retry storm.",
+        "Keep a person at the point where the system acts on the outside world."
+      ]
+    },
+    {
+      "slug": "sub-millisecond-deterministic-nlp",
+      "title": "A CLI that understands English without an LLM",
+      "date": "2026-04",
+      "readingTime": "2 min read",
+      "abstract": "tm turns plain English into tmux commands with a tokenizer, a synonym map and fuzzy matching. It parses in well under a millisecond, has no dependencies and asks when it is unsure.",
+      "tags": [
+        "python",
+        "cli",
+        "nlp",
+        "performance"
+      ],
+      "seo_description": "Why a deterministic parser beats an LLM for a closed command set: building tm, an offline natural-language interface for tmux.",
+      "sections": [
+        {
+          "heading": "A small, closed vocabulary",
+          "paragraphs": [
+            "It has become common to put a language model behind every command-line tool. For tmux that means a network call, a need to be online and the chance of a command that does not exist.",
+            "tmux has a finite set of things you can ask of it: split a pane, kill a window, attach a session, swap a layout. The real problem is remembering the flags, and that does not need a model."
+          ]
+        },
+        {
+          "heading": "How it parses",
+          "paragraphs": [
+            "tm normalises the words, maps synonyms to one verb, reads numbers and targets with a small grammar and builds an intent. Near misses, in a command word or a session name, go through fuzzy matching from the standard library, so \"Moniter\" still finds the session called \"Monitor\".",
+            "Parsing takes well under a millisecond, and a benchmark script in the repo measures it. 375 test cases pin each input to the exact tmux command it should produce."
+          ]
+        },
+        {
+          "heading": "Ask, do not guess",
+          "paragraphs": [
+            "A model will answer even when the request is ambiguous. In a terminal that is dangerous: \"kill 2\" could mean a window, a pane or a session.",
+            "When an instruction matches more than one target, tm stops and asks. It confirms before running a command, and a dry run prints the command without executing it."
+          ]
+        },
+        {
+          "heading": "Nothing to install",
+          "paragraphs": [
+            "tm uses the Python standard library and nothing else, so it works on a jump host or a locked-down server where installing packages is not an option. It needs Python 3.12 or newer."
+          ]
+        }
+      ],
+      "takeaways": [
+        "If the command set is finite, parse it. Do not predict it.",
+        "A synonym map and fuzzy matching cover most of what people actually type.",
+        "Stop and ask on ambiguous input, above all when the command can destroy something.",
+        "No dependencies means it runs where you most need it."
+      ]
+    },
+    {
+      "slug": "wallet-engine",
+      "title": "Moving real money under tournament load",
+      "date": "2026-02",
+      "readingTime": "2 min read",
+      "abstract": "How the wallet on a real-money gaming platform stayed correct: idempotent requests, ordering per player over RabbitMQ, an append-only ledger, and one race condition that took a trace through millions of events to find.",
+      "tags": [
+        "distributed-systems",
+        "reliability",
+        "payments"
+      ],
+      "seo_description": "How a wallet for a real-money gaming platform stayed correct: idempotency, ordering per player over RabbitMQ and an append-only ledger.",
+      "sections": [
+        {
+          "heading": "What had to stay true",
+          "paragraphs": [
+            "The platform had more than 5 million monthly players and peaked at around 10,000 requests a second. The wallet saw a small part of that traffic, 30,000 to 40,000 transactions a day during tournaments, but it was the part where a mistake costs someone money.",
+            "The rule was simple to state. A balance must be right after a retry, after a crash and after two things happen at once. Everything below follows from that."
+          ]
+        },
+        {
+          "heading": "Idempotency first",
+          "paragraphs": [
+            "Every request carried an idempotency key generated by the client. Before the wallet touched a balance, it checked that key in Redis. A request it had already seen got the original result back and went no further.",
+            "The ledger was double entry and append only. No balance was ever overwritten. Each movement of money was a debit and a credit written together, so any balance could be rebuilt and audited from its history."
+          ]
+        },
+        {
+          "heading": "Order per player, not global order",
+          "paragraphs": [
+            "Balance changes went through RabbitMQ on a consistent-hash exchange keyed by player. All events for one player landed on the same queue and were applied in the order they arrived. That gave strict ordering where it mattered, without one global lock.",
+            "A message that failed went to a dead letter exchange and was retried with a growing delay. After three failures it paged whoever was on call. Other players were on other queues and kept moving."
+          ]
+        },
+        {
+          "heading": "The race that got through",
+          "paragraphs": [
+            "During a holiday event, balance verification flagged a mismatch in roughly one of every 500,000 events. Finding it meant following trace IDs through millions of log lines.",
+            "The cause was a narrow window where a WebSocket disconnect callback overlapped with a webhook acknowledgment. Optimistic locking with a version counter in Redis closed it."
+          ]
+        }
+      ],
+      "takeaways": [
+        "Check the idempotency key before you take any lock.",
+        "Keep the ledger append only. A balance is something you derive, not something you overwrite.",
+        "Partition queues by the entity that needs ordering. You get FIFO where it matters and no global lock.",
+        "Put trace IDs on everything from the start. The bug you need them for is the one you did not expect."
+      ]
+    },
+    {
+      "slug": "rag-over-60-docs",
+      "title": "RAG over 60 documents: from 40 minutes to under 2",
+      "date": "2025-12",
+      "readingTime": "2 min read",
+      "abstract": "Retrieval for an internal assistant on Google ADK: a knowledge graph beside the vector index, a retrieval contract with the data science team, streamed answers with sources, and an agent that says when it does not know.",
+      "tags": [
+        "agentic-ai",
+        "rag",
+        "llm"
+      ],
+      "seo_description": "Building enterprise RAG on Google ADK with a knowledge graph beside vector search, cutting a 40 minute lookup to under 2 minutes.",
+      "sections": [
+        {
+          "heading": "Where the answers were hiding",
+          "paragraphs": [
+            "At T-Systems the knowledge an engineer needs is spread across wikis, PDF specifications, spreadsheets and architecture diagrams. Finding one interface contract or one deployment policy could take 40 minutes of searching.",
+            "The job was an internal assistant that answers from those documents and shows where each answer came from."
+          ]
+        },
+        {
+          "heading": "Why a vector index was not enough",
+          "paragraphs": [
+            "Vector search finds text that is about the same thing. It does badly on questions about relationships, such as which service owns a token that three other systems depend on.",
+            "So indexing does two things. It embeds chunks for semantic search, and it extracts entities and the relationships between them into a small knowledge graph. The agent can walk the graph before it writes an answer."
+          ]
+        },
+        {
+          "heading": "A contract for retrieval",
+          "paragraphs": [
+            "I was the backend engineer on the team, working with data scientists in Germany. We agreed a contract for what retrieval returns: not a block of text, but chunks with their source, page number and a confidence score.",
+            "Answers stream over Server-Sent Events. The first token arrives in under 400 milliseconds, and each answer carries links to the documents behind it."
+          ]
+        },
+        {
+          "heading": "Saying \"I do not know\"",
+          "paragraphs": [
+            "The system prompt tells the agent to say the information is not available when the retrieved chunks do not contain the answer.",
+            "A lookup that used to take 40 minutes now takes under 2."
+          ]
+        }
+      ],
+      "takeaways": [
+        "Pair vector search with a graph of entities when the questions are about relationships.",
+        "Return chunks with source, page and confidence, not a block of text.",
+        "Stream the answer, so the first words arrive well inside a second.",
+        "Tell the agent to say when the retrieved context does not hold the answer."
+      ]
+    }
+  ]
+}

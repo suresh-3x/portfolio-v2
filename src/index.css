@@ -10,7 +10,7 @@
 }
 
 html {
-  /* Lenis owns smooth scrolling; native smooth-behavior conflicts with it. */
+  /* Scrolling is native. Section links ask for a smooth scroll in script (utils/scrollToSection). */
   overflow-anchor: none;
   -webkit-text-size-adjust: 100%;
 }
@@ -76,7 +76,8 @@ section[id] { scroll-margin-top: calc(var(--nav-h, 60px) + 16px); }
 }
 
 /* Route crossfade wrapper (App.jsx) */
-.view-fade { animation: viewfade 0.28s ease both; }
+/* short, and with no fill mode, so the page is not kept on its own layer afterwards */
+.view-fade { animation: viewfade 0.16s ease-out; }
 @keyframes viewfade { from { opacity: 0; } }
 
 /* Shared layout shell */

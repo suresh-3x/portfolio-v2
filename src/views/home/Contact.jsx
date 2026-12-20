@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { profile } from '../../data/profile';
+import { home } from '../../data/site';
 
 const links = [
   { label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
@@ -12,8 +13,8 @@ export default function Contact() {
   return (
     <section id="contact" className="contact">
       <div>
-        <h2 className="contact__title">Let&apos;s talk.</h2>
-        <p className="contact__text">Open to senior backend and AI roles, and to consulting.</p>
+        <h2 className="contact__title">{home.contact.title}</h2>
+        <p className="contact__text">{home.contact.text}</p>
         <a className="btn btn--primary" href={profile.bookingUrl} target="_blank" rel="noopener noreferrer">
           Book a call
         </a>

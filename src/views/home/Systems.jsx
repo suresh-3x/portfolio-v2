@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { projects } from '../../data/projects';
 import { systems, moreSystems } from '../../data/systems';
+import { home } from '../../data/site';
 import { Link } from '../../router';
 import Flow from '../../components/Flow';
 import SectionHead from '../../components/SectionHead';
@@ -8,10 +9,7 @@ import SectionHead from '../../components/SectionHead';
 export default function Systems() {
   return (
     <section id="work">
-      <SectionHead
-        title="Systems I'd walk you through."
-        sub="How each one is put together, and the number it was built to hit."
-      >
+      <SectionHead title={home.systems.title} sub={home.systems.sub}>
         <Link to="/projects" className="more">
           All {projects.length} projects <ArrowRight size={14} aria-hidden="true" />
         </Link>
@@ -73,9 +71,6 @@ export default function Systems() {
                 <div className="sys-card__links">
                   <Link to={`/projects/${c.slug}`} className="more">
                     Case study <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                  <Link to={`/notes/${c.note}`} className="more">
-                    Write-up <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
               </div>

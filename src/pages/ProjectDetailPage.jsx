@@ -7,6 +7,7 @@ import { systemFor } from '../data/systems';
 import Flow from '../components/Flow';
 import { ArrowLeft, Maximize2 } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
+import { lightSrc, fallbackTo } from '../utils/img';
 
 // tech_details keys are snake_case in the data: show them as plain labels.
 const specLabel = (key) => {
@@ -82,11 +83,11 @@ export default function ProjectDetailPage() {
                 aria-label="Open the screenshot full size"
               >
                 <img
-                  src={imageSrc}
-                  alt={`${project.title} screenshot`}
+                  src={lightSrc(imageSrc)}
+                  alt={`${project.title} ${/\.svg$/.test(imageSrc) ? 'diagram' : 'screenshot'}`}
                   loading="eager"
                   decoding="async"
-                  onError={(e) => { e.target.src = '/images/projects/default.svg'; }}
+                  onError={fallbackTo(imageSrc)}
                 />
               </button>
               {project.image_caption && (
@@ -165,10 +166,11 @@ export default function ProjectDetailPage() {
                       onClick={() => setLightboxImg({ src: activeSrc, caption: activeLabel })}
                     >
                       <img
-                        src={activeSrc}
+                        src={lightSrc(activeSrc)}
                         alt={`${project.title} - ${activeLabel}`}
                         loading="lazy"
                         decoding="async"
+                        onError={fallbackTo(activeSrc)}
                       />
                     </div>
                   </div>
@@ -192,9 +194,11 @@ export default function ProjectDetailPage() {
                       onClick={() => setActiveGalleryIdx(idx)}
                     >
                       <img
-                        src={src}
+                        src={lightSrc(src)}
                         alt={`${project.title} thumbnail ${idx + 1}: ${label}`}
                         loading="lazy"
+                        decoding="async"
+                        onError={fallbackTo(src)}
                       />
                       <span className="gallery-thumb-label">{label}</span>
                     </button>

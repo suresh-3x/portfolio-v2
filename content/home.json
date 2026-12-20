@@ -1,0 +1,70 @@
+{
+  "hero": {
+    "status": "Available for senior backend and AI roles",
+    "leadPrefix": "Backend and AI engineer.",
+    "journeyLabel": "How I got here",
+    "journeyLink": "The long version",
+    "now": {
+      "label": "Now",
+      "titleSuffix": "AI platform",
+      "stats": [
+        {
+          "value": "10+",
+          "label": "agents in production"
+        },
+        {
+          "value": "<2 min",
+          "label": "to answer, was 40 min"
+        },
+        {
+          "value": "<400 ms",
+          "label": "to first token"
+        }
+      ]
+    },
+    "largest": {
+      "label": "Largest system I've owned",
+      "title": "Wallet and payments",
+      "sub": "Gridlogic, real-money gaming",
+      "stats": [
+        {
+          "value": "5M+",
+          "label": "monthly players"
+        },
+        {
+          "value": "10K req/s",
+          "label": "platform peak"
+        },
+        {
+          "value": "0",
+          "label": "data loss"
+        }
+      ]
+    },
+    "notice": "60 days"
+  },
+  "systems": {
+    "title": "Systems I'd walk you through.",
+    "sub": "How each one is put together, and the number it was built to hit."
+  },
+  "principles": {
+    "title": "How I build.",
+    "sub": "Four rules that came out of production, not a book."
+  },
+  "experience": {
+    "title": "Three companies, one habit: owning production.",
+    "sub": "Newest first. Metric first, details after."
+  },
+  "stack": {
+    "title": "Tools I'd defend in an interview.",
+    "sub": "Four areas, and the work behind each one."
+  },
+  "notes": {
+    "title": "Engineering notes.",
+    "sub": "Write-ups on queues, payments, retrieval and performance, from client work and my own projects."
+  },
+  "contact": {
+    "title": "Let's talk.",
+    "text": "Open to senior backend and AI roles, and to consulting."
+  }
+}

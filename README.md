@@ -1,16 +1,51 @@
-# React + Vite
+# sureshbhandari.com
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfolio site. React and Vite, prerendered to static HTML, deployed on Vercel from `main`.
 
-Currently, two official plugins are available:
+## Editing content
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Every word and number on the site lives in plain JSON files under `content/`. No code change is needed to edit them.
 
-## React Compiler
+| File | What it holds |
+| --- | --- |
+| `content/profile.json` | Name, title, tagline, contact links, bio, core stack, education, search description |
+| `content/home.json` | Hero text and the two proof cards, section headings, contact block |
+| `content/journey.json` | The five steps of the story line |
+| `content/experience.json` | Roles and their metrics |
+| `content/systems.json` | The three system cards and the three smaller builds on the homepage |
+| `content/principles.json` | The four build rules |
+| `content/stack.json` | Stack areas, tools and proof lines |
+| `content/projects.json` | Project categories and every case study |
+| `content/notes.json` | Every note |
+| `content/pages.json` | Headings on the subpages |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### From a browser or phone
 
-## Expanding the ESLint configuration
+1. Open [app.pagescms.org](https://app.pagescms.org) and sign in with GitHub.
+2. Pick this repository. The forms come from `.pages.yml`.
+3. Edit and save. Each save is a commit to `main`, and Vercel publishes it in about a minute.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Images uploaded through the editor go to `public/images`.
+
+The sitemap is written at build time from the projects and notes in the content files, so a new page appears in it without further work.
+
+The same goes for the text a browser never shows: the search descriptions, the structured data and the no-script fallback in `index.html` are filled in from the content files by `scripts/static-shell.mjs` on every build.
+
+The share card (`public/og-image.png`, the picture shown when the link is pasted into LinkedIn or Slack) is an image, so it does not update by itself. After changing the hero numbers, redraw it with `node scripts/generate-og-image.mjs` (needs Chrome installed).
+
+### Safety net
+
+`npm run build` starts with `node scripts/check-content.mjs`. It stops the build when an edit would break a page: an empty required field, a duplicate slug, a link to a page that does not exist, a missing image, an em or en dash, or a card that needs three numbers and has two. When it fails, Vercel keeps the last good version live and the build log says what to fix.
+
+### Adding a new field
+
+Add the key to the JSON file, read it in the component, then run `npm run cms:config` to regenerate `.pages.yml` so the editor shows it. A test fails if the forms and the content files drift apart.
+
+## Development
+
+```bash
+npm install
+npm run dev          # local site
+npm run build        # content check, build, prerender
+npx playwright test  # needs `npm run preview` running
+```

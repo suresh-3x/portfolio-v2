@@ -1,12 +1,11 @@
 import React from 'react';
-import { useLenis } from 'lenis/react';
 import Layout from './components/Layout';
 import CommandPalette from './components/CommandPalette';
 import ResumeStructuredData from './components/seo/ResumeStructuredData';
 import HomeView from './views/home/HomeView';
 import { useRouter } from './router';
 import SeoHead from './components/seo/SeoHead';
-import { sectionTop, scrollToSection } from './utils/scrollToSection';
+import { sectionTop, scrollToSection, scrollToY } from './utils/scrollToSection';
 import ProjectsPage from './pages/ProjectsPage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import ExperiencePage from './pages/ExperiencePage';
@@ -19,13 +18,6 @@ import NotFoundPage from './pages/NotFoundPage';
 const SCROLL_KEY = 'lastScrollPosition';
 
 const HashScrollHandler = () => {
-  const lenis = useLenis();
-  const lenisRef = React.useRef(null);
-
-  React.useEffect(() => {
-    lenisRef.current = lenis;
-  }, [lenis]);
-
   React.useEffect(() => {
     // Disable native restoration; we restore manually to avoid "crawling" on reload.
     if ('scrollRestoration' in window.history) {
@@ -68,12 +60,7 @@ const HashScrollHandler = () => {
       const step = () => {
         if (cancelled) return;
         const target = getTarget();
-        const l = lenisRef.current;
-        if (l) {
-          l.scrollTo(target, smooth ? { duration: 0.9 } : { immediate: true, force: true });
-        } else {
-          window.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
-        }
+        scrollToY(target, { smooth });
         attempts += 1;
         const reached = Math.abs(window.scrollY - target) < 4;
         if (!reached && attempts < 20) {
@@ -90,7 +77,7 @@ const HashScrollHandler = () => {
       restore(() => hashTarget(initialHash) ?? 0);
       // Lazy images keep moving the target after the first frames; correct once loaded.
       const settle = () => {
-        if (!cancelled) scrollToSection(lenisRef.current, document.getElementById(initialHash.slice(1)), 3, 0.25);
+        if (!cancelled) scrollToSection(document.getElementById(initialHash.slice(1)));
       };
       if (document.readyState === 'complete') setTimeout(settle, 300);
       else window.addEventListener('load', () => setTimeout(settle, 300), { once: true });
@@ -113,7 +100,7 @@ const HashScrollHandler = () => {
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (!hash || hash === '#') return;
-      scrollToSection(lenisRef.current, document.getElementById(hash.slice(1)));
+      scrollToSection(document.getElementById(hash.slice(1)));
     };
 
     window.addEventListener('hashchange', handleHashChange);

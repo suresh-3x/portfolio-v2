@@ -1,14 +1,10 @@
 import { ArrowUp } from 'lucide-react';
-import { useLenis } from 'lenis/react';
+import { scrollToY } from '../utils/scrollToSection';
 import { Link } from '../router/Router';
 import { profile } from '../data/profile';
 
 export default function Footer() {
-  const lenis = useLenis();
-  const scrollToTop = () => {
-    if (lenis) lenis.scrollTo(0, { duration: 0.9 });
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const scrollToTop = () => scrollToY(0);
 
   return (
     <footer className="site-footer">
